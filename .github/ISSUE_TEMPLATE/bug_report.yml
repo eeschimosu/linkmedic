@@ -1,0 +1,54 @@
+name: Bug Report
+description: Report a bug in linkmedicd, the Apple app, or the web simulator
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! **Reminder:** please strip real public/LAN IPs, MAC addresses, API tokens, and ISP account numbers before submitting.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - daemon (Go linkmedicd)
+        - apple (iOS / macOS SwiftUI app)
+        - web (Landing page / Worker / MCP)
+        - docs
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Prefer reproducing with `--sim-mode --dry-run` whenever possible.
+      placeholder: |
+        1. Run `go run ./cmd/linkmedicd --sim-mode --dry-run`
+        2. POST scenario `silent_freeze` ...
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment & hardware
+      placeholder: |
+        - linkmedicd version / commit SHA:
+        - OS / Arch (Linux, macOS, Docker, iOS):
+        - Router / Gateway (e.g., UniFi UCG Ultra, OPNsense):
+        - Smart Plug driver (shelly, homey, tplink_matter, mock):
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized logs or config snippet
+      description: Replace real IPs with 192.0.2.x and remove all tokens/keys.
+      render: text

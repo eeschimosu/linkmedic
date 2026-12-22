@@ -1,0 +1,47 @@
+{
+  "site_name": "Home Primary",
+  "isp": {
+    "provider": "Telenet",
+    "modem_model": "F@ST3896LG-TN",
+    "modem_mac": "00:00:5E:00:53:01",
+    "bridge_mode": true,
+    "primary_iface": "eth3",
+    "backup_label": "Starlink",
+    "backup_iface": "eth4",
+    "account_ref": "CUST-EXAMPLE-001",
+    "monthly_fee_eur": 68.5
+  },
+  "probe": {
+    "interval_seconds": 60,
+    "timeout_seconds": 6,
+    "endpoints": ["1.1.1.1:443", "8.8.8.8:443", "9.9.9.9:443"],
+    "dns_targets": ["1.1.1.1:53", "8.8.8.8:53"],
+    "min_successes": 1
+  },
+  "hysteresis": {
+    "stuck_threshold": 3,
+    "backup_hold_down_mins": 15,
+    "cycle_cooldown_mins": 120,
+    "max_cycles_per_24h": 4,
+    "plug_off_seconds": 30,
+    "modem_boot_grace_secs": 240,
+    "manual_min_gap_mins": 5
+  },
+  "unifi": {
+    "enabled": false,
+    "base_url": "https://192.0.2.1",
+    "site": "default",
+    "api_key_file": "/etc/linkmedic/unifi.key",
+    "expected_wan_sla_id": "example-wan-sla-600s"
+  },
+  "plug": {
+    "driver": "shelly",
+    "base_url": "http://192.0.2.74",
+    "target_id": "0",
+    "plug_name": "Modem Shelly Plug S",
+    "armed": false
+  },
+  "ledger_path": "/var/lib/linkmedic/outages.jsonl",
+  "listen_addr": "127.0.0.1:8742",
+  "dry_run": true
+}

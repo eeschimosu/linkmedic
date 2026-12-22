@@ -1,0 +1,32 @@
+# OS & Editor
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Go
+daemon/bin/
+daemon/*.out
+daemon/*.test
+coverage.out
+
+# Node / Astro / Cloudflare
+web/node_modules/
+web/dist/
+web/.astro/
+web/.wrangler/
+web/.dev.vars
+
+# Xcode / Swift
+.build/
+apple/.build/
+apple/**/.build/
+apple/DerivedData/
+apple/**/*.xcuserdata
+apple/**/*.xcworkspace/xcuserdata
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Scratch / QA temporary artifacts
+.qa-tmp/

@@ -1,0 +1,20 @@
+{
+  "simulated": true,
+  "source": "linkmedicd --sim-mode --dry-run",
+  "site": "Home Primary",
+  "incident_id": "OUT-SIM-004",
+  "modem_model": "DOCSIS 3.1 Bridge Modem",
+  "modem_mac": "00:00:5E:00:53:01",
+  "primary_iface": "eth3",
+  "backup_iface": "eth4",
+  "backup_label": "Starlink / LTE",
+  "duration_seconds": 332,
+  "duration_label": "5m 32s",
+  "router_sla_claim": "HEALTHY (0/5 DNS loss, 15 ms)",
+  "linkmedic_measured": "TCP/TLS 0/3 timeout while eth3 carrier UP",
+  "plug_power_watts": { "normal": 13.7, "cut": 0.0 },
+  "failover_switch_seconds": 2,
+  "boot_grace_seconds": 182,
+  "cooldown_minutes": 120,
+  "cycles_24h": "1/4"
+}

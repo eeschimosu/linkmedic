@@ -1,0 +1,21 @@
+[Unit]
+Description=LinkMedic Silent ISP-Freeze Watchdog Daemon
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=linkmedic
+Group=linkmedic
+ExecStart=/usr/local/bin/linkmedicd --config /etc/linkmedic/config.json --dry-run=false
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/linkmedic
+PrivateTmp=true
+MemoryMax=64M
+
+[Install]
+WantedBy=multi-user.target

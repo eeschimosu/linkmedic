@@ -1,0 +1,11 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appID": "64M3987PG9.be.ichim.linkmedic",
+        "paths": ["/pair/*", "/dossier/*"]
+      }
+    ]
+  }
+}

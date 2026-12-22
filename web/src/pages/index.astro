@@ -1,0 +1,188 @@
+---
+import ConfigBuilder from '../components/ConfigBuilder';
+import DossierPreview from '../components/DossierPreview';
+import FreezeRecorder from '../components/FreezeRecorder';
+import HowItWorks from '../components/HowItWorks.astro';
+import MenuBarDemo from '../components/MenuBarDemo';
+import { REPO_IS_PUBLIC, TESTFLIGHT_URL } from '../config/site';
+import { COPY } from '../content';
+import Layout from '../layouts/Layout.astro';
+
+const isOpen = REPO_IS_PUBLIC && TESTFLIGHT_URL !== '';
+const { safeguards, setup } = COPY;
+---
+
+<Layout title={COPY.meta.title} description={COPY.meta.description}>
+  <header class="site-header">
+    <nav class="wrap h-16 flex items-center gap-2" aria-label="Main">
+      <a href="#top" class="inline-flex items-center gap-2.5 no-underline text-ink mr-auto">
+        <img src="/favicon.svg" alt="" width="30" height="30" />
+        <span class="text-[20px] font-[650] tracking-[-0.025em]">{COPY.brand}</span>
+      </a>
+
+      <div class="hidden md:flex items-center gap-1 mr-2">
+        {COPY.nav.map((item) => (
+          <a href={item.href} class="px-3 py-2 rounded-[6px] text-[16px] font-medium text-ink-2 hover:text-ink no-underline">
+            {item.label}
+          </a>
+        ))}
+      </div>
+
+      <button id="theme-toggle" type="button" class="icon-btn" aria-label="Switch to dark theme" title="Switch to dark theme">
+        <svg class="only-light" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linejoin="round" aria-hidden="true">
+          <path d="M16.800 12.200A7.300 7.300 0 0 1 7.800 3.200a7.300 7.300 0 1 0 9 9z"></path>
+        </svg>
+        <svg class="only-dark" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" aria-hidden="true">
+          <circle cx="10" cy="10" r="3.600"></circle>
+          <path d="M10 1.800v1.800M10 16.400v1.800M1.800 10h1.800M16.400 10h1.800M4.200 4.200l1.300 1.300M14.500 14.500l1.300 1.300M15.800 4.200l-1.300 1.300M5.500 14.500l-1.300 1.300"></path>
+        </svg>
+      </button>
+
+      <a href="#setup" class="btn btn-primary btn-sm">Set it up</a>
+
+      <button
+        id="menu-toggle"
+        type="button"
+        class="icon-btn md:hidden -mr-2"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label="Menu"
+      >
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" aria-hidden="true">
+          <path d="M3 5.500h14M3 10h14M3 14.500h14"></path>
+        </svg>
+      </button>
+    </nav>
+
+    <div id="mobile-menu" hidden class="md:hidden border-t border-line">
+      <div class="wrap py-2">
+        {COPY.nav.map((item) => (
+          <a href={item.href} class="block py-3 text-[18px] font-medium text-ink no-underline">{item.label}</a>
+        ))}
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="wrap pt-9 sm:pt-12 pb-16 sm:pb-24">
+      <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-x-12 gap-y-5">
+        <h1 class="hero-title m-0 lg:whitespace-nowrap shrink-0 max-lg:shrink">{COPY.hero.line1}<br />{COPY.hero.line2}</h1>
+        <p class="m-0 lg:pb-1.5 text-ink-2 leading-normal max-w-[50ch] lg:max-w-[44ch]">{COPY.hero.lede}</p>
+      </div>
+      <div class="mt-7 sm:mt-9">
+        <FreezeRecorder client:load />
+      </div>
+    </section>
+
+    <HowItWorks />
+
+    <section id="app" class="wrap py-20 sm:py-28" aria-labelledby="app-title">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-x-14 gap-y-12 items-center">
+        <div class="lg:col-span-7">
+          <h2 id="app-title" class="section-title m-0">{COPY.app.title}</h2>
+          <p class="lede mt-4 mb-7">{COPY.app.lede}</p>
+          <MenuBarDemo client:visible />
+        </div>
+        <figure class="lg:col-span-5 m-0 flex flex-col items-center">
+          <div class="w-[min(300px,78vw)] rounded-[46px] phone overflow-hidden shadow-panel bg-ground">
+            <img class="only-light block w-full h-auto" src="/app-freeze-light.webp" width="603" height="1311" loading="lazy" alt="LinkMedic on iPhone, light: probe failure detected, 0 of 3 connections, Starlink standing by." />
+            <img class="only-dark block w-full h-auto" src="/app-freeze-dark.webp" width="603" height="1311" loading="lazy" alt="LinkMedic on iPhone, dark: probe failure detected, 0 of 3 connections, Starlink standing by." />
+          </div>
+          <figcaption class="mt-5 text-[15px] text-ink-2 text-center max-w-[38ch]">{COPY.app.phoneCaption}</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="safeguards" class="bg-surface border-y border-line" aria-labelledby="safeguards-title">
+      <div class="wrap py-20 sm:py-28">
+        <h2 id="safeguards-title" class="section-title m-0">{safeguards.title}</h2>
+        <p class="lede mt-4 mb-0">
+          {safeguards.lede}
+          {REPO_IS_PUBLIC && <a class="text-link" href={safeguards.testSourceUrl}>Read the test</a>}
+        </p>
+
+        <table class="w-full mt-10 border-collapse text-left block md:table">
+          <thead class="hidden md:table-header-group">
+            <tr class="text-[15px] text-ink-2 border-b border-edge">
+              {safeguards.columns.map((c) => <th scope="col" class="py-3 pr-6 font-medium">{c}</th>)}
+            </tr>
+          </thead>
+          <tbody class="block md:table-row-group">
+            {safeguards.rows.map((row) => (
+              <tr class="grid grid-cols-2 gap-x-4 gap-y-0.5 py-4 border-b border-line md:table-row md:py-0">
+                <th scope="row" class="col-span-2 md:py-4 md:pr-6 text-[18px] md:text-[17px] font-semibold">{row.name}</th>
+                <td class="num md:py-4 md:pr-6 font-semibold text-action whitespace-nowrap">{row.value}</td>
+                <td class="num md:py-4 md:pr-6 text-ink-2 md:whitespace-nowrap">{row.limit}</td>
+                <td class="col-span-2 md:py-4 text-ink-2">{row.why}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="evidence" class="wrap py-20 sm:py-28" aria-labelledby="evidence-title">
+      <h2 id="evidence-title" class="section-title m-0">{COPY.evidence.title}</h2>
+      <p class="lede mt-4 mb-8">{COPY.evidence.lede}</p>
+      <DossierPreview client:visible />
+    </section>
+
+    <section id="setup" class="bg-surface border-t border-line" aria-labelledby="setup-title">
+      <div class="wrap py-20 sm:py-28 grid grid-cols-1 lg:grid-cols-12 gap-x-14 gap-y-10 items-start">
+        <div class="lg:col-span-5">
+          <h2 id="setup-title" class="section-title m-0">{setup.title}</h2>
+          <p class="lede mt-4 mb-7">{setup.lede}</p>
+          <ul class="list-none m-0 p-0 border-t border-line">
+            {setup.parts.map((part) => (
+              <li class="py-4 border-b border-line">
+                <div class="flex items-baseline justify-between gap-4">
+                  <h3 class="m-0 text-[18px] font-semibold">{part.name}</h3>
+                  <span class="text-[16px] font-semibold text-ok whitespace-nowrap">{part.status}</span>
+                </div>
+                <p class="m-0 mt-0.5 text-[16px] text-ink-2">{part.detail}</p>
+                {part.href && <a class="text-link inline-block mt-1.5" href={part.href}>{part.cta}</a>}
+              </li>
+            ))}
+          </ul>
+          {!isOpen && <p class="m-0 mt-5 text-[16px] text-ink-2">{setup.beta}</p>}
+        </div>
+        <div class="lg:col-span-7">
+          <ConfigBuilder client:visible />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-line">
+    <div class="wrap py-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 text-[15px] text-ink-2">
+      <span>LinkMedic runs on your own network. No cloud account.</span>
+      <span class="flex flex-wrap gap-x-6 gap-y-2">
+        <a href="/openapi.json" class="text-ink-2 hover:text-ink">OpenAPI</a>
+        <a href="/llms.txt" class="text-ink-2 hover:text-ink">llms.txt</a>
+        <a href="/.well-known/mcp.json" class="text-ink-2 hover:text-ink">MCP</a>
+        <a href="/incident-sample.json" class="text-ink-2 hover:text-ink">Sample incident</a>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    const toggle = document.getElementById('menu-toggle');
+    const menu = document.getElementById('mobile-menu');
+    if (toggle && menu) {
+      const setOpen = (open: boolean) => {
+        menu.hidden = !open;
+        toggle.setAttribute('aria-expanded', String(open));
+      };
+      toggle.addEventListener('click', () => setOpen(menu.hidden));
+      menu.addEventListener('click', (ev) => {
+        if ((ev.target as HTMLElement).closest('a')) setOpen(false);
+      });
+      document.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape' && !menu.hidden) {
+          setOpen(false);
+          toggle.focus();
+        }
+      });
+    }
+  </script>
+</Layout>

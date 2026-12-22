@@ -1,0 +1,229 @@
+---
+import '../styles/global.css';
+import { DAEMON_VERSION, SITE_URL, TESTFLIGHT_APP_ID } from '../config/site';
+
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+}
+
+const { title, description, noindex = false } = Astro.props;
+const canonicalUrl = `${SITE_URL}/`;
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'LinkMedic',
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'macOS 15+, iOS 18+, Linux, Docker',
+    url: canonicalUrl,
+    image: `${SITE_URL}/og-image.png`,
+    description,
+    softwareVersion: DAEMON_VERSION,
+    license: 'https://opensource.org/licenses/MIT',
+    offers: [
+      {
+        '@type': 'Offer',
+        name: 'linkmedicd Open-Source Watchdog Daemon',
+        price: '0',
+        priceCurrency: 'EUR',
+      },
+      {
+        '@type': 'Offer',
+        name: `LinkMedic iOS private beta on TestFlight (App ID ${TESTFLIGHT_APP_ID})`,
+        price: '0',
+        priceCurrency: 'EUR',
+      },
+    ],
+    featureList: [
+      'Independent multi-endpoint TCP and TLS freeze detection',
+      'Detect-only router-lie ledger and Prometheus /metrics endpoint with zero smart-plug hardware required',
+      'Smart-plug auto-recovery for Homey Pro, Shelly Gen2/3, and Matter/TP-Link',
+      'Property-tested anti-boot-loop state machine; restart history persists in cycles.json',
+      'On-device CoreGraphics A4 ISP Escalation and Refund Dossier PDF export',
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'Why does my router say WAN is online when my internet is completely frozen?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Bridge-mode cable and fiber modems can lock their forwarding plane while keeping Ethernet carrier UP and answering ICMP or UDP DNS probes in 15 ms. Standard router WAN SLA checks stay green while new TCP/TLS flows fail. LinkMedic probes fresh TCP and TLS handshakes against three independent endpoints to expose the freeze.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Can LinkMedic run without a smart plug or backup WAN line?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Yes. Run linkmedicd in detect-only dry-run mode for 7 days with zero extra hardware. It logs every router-lie incident alongside UniFi WAN SLA status, exports Prometheus /metrics, and builds your A4 ISP escalation dossier before you ever arm a smart plug.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Can LinkMedic boot-loop my modem during an area-wide ISP outage?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'No. Six invariants are enforced in config validation and property-tested across 10,000 chaos ticks: >=2 consecutive failed ticks, >=10 minute backup hold-down, >=30 minute (default 120 minute) hard cooldown persisted in cycles.json across restarts, 24-hour circuit breaker (default 4 cycles max), pre-send plug error guard, and gateway host lock.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Does LinkMedic require a cloud account or collect telemetry?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'No. LinkMedic is 100% local-first. The 6.7 MB Go daemon runs on your LAN or Tailnet and the Swift 6 iOS and macOS apps generate A4 PDFs locally on-device with zero cloud accounts.',
+        },
+      },
+    ],
+  },
+];
+---
+
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4f7fa" />
+    <style is:inline>
+      html {
+        background: #f4f7fa;
+        color-scheme: light;
+      }
+      html[data-theme='dark'] {
+        background: #0e141c;
+        color-scheme: dark;
+      }
+    </style>
+    <script is:inline>
+      // Runs before first paint. Light unless the visitor chose dark; the OS setting is not consulted.
+      try {
+        if (localStorage.getItem('linkmedic-theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+          document.querySelector('meta[name="theme-color"]').content = '#0e141c';
+        }
+      } catch {}
+    </script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalUrl} />}
+    <link rel="alternate" type="text/markdown" title="LinkMedic LLM Summary" href="/llms.txt" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/app-icon.png" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={`${SITE_URL}/og-image.png`} />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {!noindex && <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />}
+  </head>
+  <body>
+    <slot />
+    <script>
+      const root = document.documentElement;
+      const themeButton = document.getElementById('theme-toggle');
+      const themeColor = document.querySelector('meta[name="theme-color"]');
+
+      const showTheme = (theme: string) => {
+        const dark = theme === 'dark';
+        root.dataset.theme = dark ? 'dark' : 'light';
+        themeColor?.setAttribute('content', dark ? '#0e141c' : '#f4f7fa');
+        const label = dark ? 'Switch to light theme' : 'Switch to dark theme';
+        themeButton?.setAttribute('aria-label', label);
+        themeButton?.setAttribute('title', label);
+      };
+      showTheme(root.dataset.theme ?? 'light');
+
+      themeButton?.addEventListener('click', () => {
+        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        showTheme(next);
+        try {
+          localStorage.setItem('linkmedic-theme', next);
+        } catch {
+          // Storage blocked: the choice lasts for this page view.
+        }
+      });
+      window.addEventListener('storage', (ev) => {
+        if (ev.key === 'linkmedic-theme') showTheme(ev.newValue ?? 'light');
+      });
+
+      // WebMCP feature-detected browser tool registration
+      interface WebMCPTool {
+        name: string;
+        description: string;
+        inputSchema: Record<string, unknown>;
+        execute: (args?: Record<string, unknown>) => Promise<unknown>;
+      }
+      interface ModelContextLike {
+        registerTool?: (tool: WebMCPTool) => void;
+      }
+      const mc = (navigator as Navigator & { modelContext?: ModelContextLike }).modelContext;
+      if (mc && typeof mc.registerTool === 'function') {
+        mc.registerTool({
+          name: 'simulate_wan_outage',
+          description:
+            'Simulate a silent bridge-mode ISP modem freeze and compare LinkMedic smart-plug auto-recovery against standard router WAN SLA. Never touches real hardware.',
+          inputSchema: {
+            type: 'object',
+            properties: {
+              mode: { type: 'string', enum: ['protected', 'unprotected'], default: 'protected' },
+              stuck_threshold: { type: 'integer', minimum: 2, maximum: 8, default: 3 },
+              plug_off_seconds: { type: 'integer', minimum: 15, maximum: 120, default: 30 },
+              backup_wan: { type: 'string', default: 'Starlink' },
+            },
+          },
+          execute: async (args = {}) => {
+            document.getElementById('recorder')?.scrollIntoView({ block: 'center' });
+            window.dispatchEvent(new CustomEvent('linkmedic:simulate', { detail: args }));
+            const res = await fetch('/api/v1/simulate', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(args),
+            });
+            return res.ok ? await res.json() : { error: `HTTP ${res.status}` };
+          },
+        });
+
+        mc.registerTool({
+          name: 'generate_isp_escalation_dossier',
+          description:
+            'Generate a structured ISP Escalation & Refund Dossier (JSON + Markdown) from verified silent bridge-freeze incidents.',
+          inputSchema: {
+            type: 'object',
+            required: ['provider', 'modem_model'],
+            properties: {
+              provider: { type: 'string' },
+              modem_model: { type: 'string' },
+              modem_mac: { type: 'string', default: '00:00:5E:00:53:01' },
+              bridge_mode: { type: 'boolean', default: true },
+              monthly_fee_eur: { type: 'number', default: 68.5 },
+              incident_count: { type: 'integer', minimum: 1, maximum: 20, default: 4 },
+              total_downtime_minutes: { type: 'number', minimum: 1, default: 87.5 },
+            },
+          },
+          execute: async (args = {}) => {
+            const res = await fetch('/mcp', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                jsonrpc: '2.0',
+                id: 'webmcp-dossier',
+                method: 'tools/call',
+                params: { name: 'generate_isp_escalation_dossier', arguments: args },
+              }),
+            });
+            return res.ok ? await res.json() : { error: `HTTP ${res.status}` };
+          },
+        });
+      }
+    </script>
+  </body>
+</html>

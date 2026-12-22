@@ -1,0 +1,61 @@
+name: LinkMedic CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  daemon-go:
+    name: Go Watchdog Daemon (Tests & Build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: daemon
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25'
+          check-latest: true
+      - name: Vet & Race Tests (Anti-Boot-Loop Proof)
+        run: |
+          go vet ./...
+          go test -race -v ./...
+      - name: Build Static Binary
+        run: CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o bin/linkmedicd ./cmd/linkmedicd
+
+  web-astro:
+    name: Astro 5 Landing Page (Lint, Typecheck, Build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - name: Install & Verify
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm test:worker
+          pnpm check
+          pnpm build
+
+  apple-swift:
+    name: Swift 6 Core & Apple Builds (macOS)
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Swift 6 Package Tests (LinkMedicKit + CoreGraphics PDF)
+        working-directory: apple/LinkMedicKit
+        run: swift test
+      - name: Build macOS Target
+        working-directory: apple
+        run: xcodebuild -project LinkMedic.xcodeproj -scheme LinkMedic-macOS -destination 'platform=macOS' build CODE_SIGNING_ALLOWED=NO

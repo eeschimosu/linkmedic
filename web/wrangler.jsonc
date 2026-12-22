@@ -1,0 +1,31 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "linkmedic-web",
+  "main": "./worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "vars": {
+    "SITE_URL": "https://linkmedic.ichim.me"
+  },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": [
+      "/mcp",
+      "/api/*",
+      "/openapi.json",
+      "/.well-known/mcp.json",
+      "/robots.txt",
+      "/sitemap.xml",
+      "/llms.txt"
+    ]
+  },
+  "routes": [
+    {
+      "pattern": "linkmedic.ichim.me",
+      "custom_domain": true
+    }
+  ]
+}

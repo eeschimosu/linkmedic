@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+
+# AI / LLM discovery
+# See https://linkmedic.ichim.me/llms.txt
+# OpenAPI 3.1: https://linkmedic.ichim.me/openapi.json
+# MCP discovery: https://linkmedic.ichim.me/.well-known/mcp.json
+
+Sitemap: https://linkmedic.ichim.me/sitemap.xml

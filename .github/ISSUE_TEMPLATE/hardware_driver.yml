@@ -1,0 +1,40 @@
+name: Smart Plug or Gateway Integration
+description: Request or propose a new smart-plug driver or dual-WAN router telemetry reader
+title: "[Hardware]: "
+labels: ["enhancement", "hardware"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Integration type
+      options:
+        - Smart Plug Driver (daemon/internal/plug)
+        - Dual-WAN Gateway Reader (router telemetry / SLA drift)
+        - ISP Outage Dossier format / export
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Hardware model & firmware
+      placeholder: "e.g., Shelly Plus Plug S Gen3 (fw 1.4.x) or OPNsense 26.x"
+    validations:
+      required: true
+  - type: dropdown
+    id: local_api
+    attributes:
+      label: Does this device expose a 100% local LAN API (no cloud dependency)?
+      options:
+        - Yes — local HTTP/RPC/Matter API
+        - Local API with hardware auto-restore timer (like Shelly toggle_after or hub flow)
+        - Cloud-only (not recommended for outage recovery)
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: API details & notes
+      description: Link to local API documentation, example payloads, and whether power restores automatically if the LAN/host drops during the OFF window.
+    validations:
+      required: true

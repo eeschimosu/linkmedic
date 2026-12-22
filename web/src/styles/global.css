@@ -1,0 +1,383 @@
+@import "tailwindcss";
+@import "@fontsource-variable/ibm-plex-sans/wght.css";
+@import "@fontsource/ibm-plex-mono/latin-400.css";
+
+/* Light is the default. Dark applies only when the visitor picks it (html[data-theme="dark"]). */
+:root {
+  color-scheme: light;
+  --ground: #f4f7fa;
+  --surface: #ffffff;
+  --inset: #e9eef4;
+  --line: #d5dde6;
+  --edge: #8290a2;
+  --ink: #0d1520;
+  --ink-2: #445164;
+  --ink-3: #5b687a;
+  --action: #1d4ed8;
+  --action-hover: #1a43ba;
+  --on-action: #ffffff;
+  --ok: #047857;
+  --backup: #a14a00;
+  --freeze: #c81e1e;
+  --grid-minor: #ecf1fa;
+  --grid-major: #d3def1;
+  --panel-shadow: 0 1px 2px rgb(13 21 32 / 0.05), 0 18px 40px -18px rgb(13 21 32 / 0.18);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #0e141c;
+  --surface: #161e29;
+  --inset: #1e2835;
+  --line: #2b3746;
+  --edge: #6d7c8f;
+  --ink: #edf2f7;
+  --ink-2: #b2bdcb;
+  --ink-3: #8c99aa;
+  --action: #8ab0ff;
+  --action-hover: #a6c3ff;
+  --on-action: #0e141c;
+  --ok: #34d399;
+  --backup: #f5b041;
+  --freeze: #ff8080;
+  --grid-minor: #1b2532;
+  --grid-major: #263448;
+  --panel-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 18px 40px -18px rgb(0 0 0 / 0.6);
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-inset: var(--inset);
+  --color-line: var(--line);
+  --color-edge: var(--edge);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-action: var(--action);
+  --color-on-action: var(--on-action);
+  --color-ok: var(--ok);
+  --color-backup: var(--backup);
+  --color-freeze: var(--freeze);
+  --font-sans: "IBM Plex Sans Variable", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --shadow-panel: var(--panel-shadow);
+}
+
+html {
+  background: var(--ground);
+  color: var(--ink);
+  scroll-padding-top: 88px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.55;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: 20px;
+  }
+
+  .hero-title {
+    font-size: clamp(2.4rem, 5.3vw, 4.4rem);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    font-weight: 650;
+  }
+
+  .section-title {
+    font-size: clamp(1.85rem, 3.4vw, 2.75rem);
+    line-height: 1.08;
+    letter-spacing: -0.028em;
+    font-weight: 630;
+    text-wrap: balance;
+  }
+
+  .lede {
+    color: var(--ink-2);
+    max-width: 58ch;
+    text-wrap: pretty;
+  }
+
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 1.15rem;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    font-size: 1rem;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background-color 140ms ease-out;
+  }
+
+  .btn-primary {
+    background: var(--action);
+    color: var(--on-action);
+  }
+
+  .btn-primary:hover {
+    background: var(--action-hover);
+  }
+
+  .btn-danger {
+    background: #c81e1e;
+    color: #ffffff;
+  }
+
+  .btn-danger:hover {
+    background: #a81818;
+  }
+
+  .btn-quiet {
+    background: var(--surface);
+    border-color: var(--edge);
+    color: var(--ink);
+  }
+
+  .btn-quiet:hover {
+    background: var(--inset);
+  }
+
+  .btn-sm {
+    min-height: 38px;
+    padding: 0 0.85rem;
+    font-size: 0.9375rem;
+  }
+
+  .segmented {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 8px;
+    background: var(--inset);
+  }
+
+  .segmented > button {
+    min-height: 36px;
+    padding: 0 0.8rem;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ink-2);
+    font-size: 0.9375rem;
+    font-weight: 550;
+  }
+
+  .segmented > button:hover {
+    color: var(--ink);
+  }
+
+  .segmented > button[aria-pressed="true"] {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 0 0 1px var(--edge);
+  }
+
+  .icon-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ink);
+  }
+
+  .icon-btn:hover {
+    background: var(--inset);
+  }
+
+  .text-link {
+    color: var(--action);
+    font-weight: 550;
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--ground);
+  border-bottom: 1px solid var(--line);
+}
+
+:root:not([data-theme="dark"]) .only-dark,
+[data-theme="dark"] .only-light {
+  display: none;
+}
+
+.phone {
+  border: 7px solid #0d1520;
+}
+[data-theme="dark"] .phone {
+  border-color: #3b4859;
+}
+
+/* Chart-recorder paper: majors divide the time axis, minors are fifths of a major */
+.chart-paper {
+  --majors: 8;
+  --row: 60px;
+  background-color: var(--surface);
+  background-image:
+    linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(to right, var(--grid-minor) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-minor) 1px, transparent 1px);
+  background-size:
+    calc(100% / var(--majors)) 100%,
+    100% var(--row),
+    calc(100% / var(--majors) / 5) 100%,
+    100% calc(var(--row) / 5);
+}
+
+.scrub {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+.scrub:focus-visible + .scrub-ring {
+  outline: 2px solid var(--action);
+  outline-offset: -2px;
+}
+
+/* Wiring diagram: JS sets data-live, colour lives here */
+.wire {
+  fill: none;
+  stroke: var(--ok);
+  stroke-width: 2.5;
+}
+.wire[data-live="backup"] {
+  stroke: var(--backup);
+}
+.wire[data-live="dead"] {
+  stroke: var(--freeze);
+  stroke-dasharray: 3 7;
+}
+.wire[data-live="off"] {
+  stroke: var(--edge);
+  stroke-dasharray: 3 7;
+}
+
+.device {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.device-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lamp,
+.packet {
+  fill: var(--ok);
+}
+.lamp[data-live="backup"],
+.packet[data-live="backup"] {
+  fill: var(--backup);
+}
+.lamp[data-live="dead"],
+.packet[data-live="dead"] {
+  fill: var(--freeze);
+}
+.lamp[data-live="off"] {
+  fill: var(--line);
+}
+
+.wiring text {
+  fill: var(--ink);
+  font-size: 17px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+.wiring text.sub {
+  fill: var(--ink-2);
+  font-size: 15px;
+  font-weight: 450;
+}
+.wiring text.sub[data-live="dead"] {
+  fill: var(--freeze);
+  font-weight: 600;
+}
+.wiring text.sub[data-live="backup"] {
+  fill: var(--backup);
+  font-weight: 600;
+}
+
+.step h3,
+.step p {
+  transition: color 160ms ease-out;
+}
+.step {
+  border-left: 3px solid var(--line);
+  transition: border-color 160ms ease-out;
+}
+.step[data-active="true"] {
+  border-left-color: var(--action);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}

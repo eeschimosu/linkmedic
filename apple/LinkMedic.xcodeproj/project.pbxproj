@@ -1,0 +1,377 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A10000010000000000000001 /* LinkMedicIOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000001 /* LinkMedicIOSApp.swift */; };
+		A10000020000000000000001 /* TelemetryTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000030000000000000001 /* TelemetryTheme.swift */; };
+		A10000030000000000000001 /* PulseDashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000040000000000000001 /* PulseDashboardView.swift */; };
+		A10000040000000000000001 /* OutageTimelineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000050000000000000001 /* OutageTimelineView.swift */; };
+		A10000050000000000000001 /* DossierExportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000060000000000000001 /* DossierExportView.swift */; };
+		A10000060000000000000001 /* HardwareSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000070000000000000001 /* HardwareSetupView.swift */; };
+		A10000070000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F10000080000000000000001 /* Assets.xcassets */; };
+		A10000080000000000000001 /* LinkMedicKit in Frameworks */ = {isa = PBXBuildFile; productRef = P10000010000000000000001 /* LinkMedicKit */; };
+
+		A20000010000000000000001 /* LinkMedicMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000020000000000000001 /* LinkMedicMacApp.swift */; };
+		A20000020000000000000001 /* TelemetryTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000030000000000000001 /* TelemetryTheme.swift */; };
+		A20000030000000000000001 /* PulseDashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000040000000000000001 /* PulseDashboardView.swift */; };
+		A20000040000000000000001 /* OutageTimelineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000050000000000000001 /* OutageTimelineView.swift */; };
+		A20000050000000000000001 /* DossierExportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000060000000000000001 /* DossierExportView.swift */; };
+		A20000060000000000000001 /* HardwareSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000070000000000000001 /* HardwareSetupView.swift */; };
+		A20000070000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F10000080000000000000001 /* Assets.xcassets */; };
+		A20000080000000000000001 /* LinkMedicKit in Frameworks */ = {isa = PBXBuildFile; productRef = P10000020000000000000001 /* LinkMedicKit */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		F10000010000000000000001 /* LinkMedicIOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOS/LinkMedicIOSApp.swift; sourceTree = "<group>"; };
+		F10000020000000000000001 /* LinkMedicMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = macOS/LinkMedicMacApp.swift; sourceTree = "<group>"; };
+		F10000030000000000000001 /* TelemetryTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shared/Theme/TelemetryTheme.swift; sourceTree = "<group>"; };
+		F10000040000000000000001 /* PulseDashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shared/Views/PulseDashboardView.swift; sourceTree = "<group>"; };
+		F10000050000000000000001 /* OutageTimelineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shared/Views/OutageTimelineView.swift; sourceTree = "<group>"; };
+		F10000060000000000000001 /* DossierExportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shared/Views/DossierExportView.swift; sourceTree = "<group>"; };
+		F10000070000000000000001 /* HardwareSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shared/Views/HardwareSetupView.swift; sourceTree = "<group>"; };
+		F10000080000000000000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Shared/Assets.xcassets; sourceTree = "<group>"; };
+		F20000010000000000000001 /* LinkMedic.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LinkMedic.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F20000020000000000000001 /* LinkMedicMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LinkMedicMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		B10000010000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000080000000000000001 /* LinkMedicKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B20000010000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A20000080000000000000001 /* LinkMedicKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		G10000010000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				F10000010000000000000001 /* LinkMedicIOSApp.swift */,
+				F10000020000000000000001 /* LinkMedicMacApp.swift */,
+				F10000030000000000000001 /* TelemetryTheme.swift */,
+				F10000040000000000000001 /* PulseDashboardView.swift */,
+				F10000050000000000000001 /* OutageTimelineView.swift */,
+				F10000060000000000000001 /* DossierExportView.swift */,
+				F10000070000000000000001 /* HardwareSetupView.swift */,
+				F10000080000000000000001 /* Assets.xcassets */,
+				G20000010000000000000001 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		G20000010000000000000001 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F20000010000000000000001 /* LinkMedic.app */,
+				F20000020000000000000001 /* LinkMedicMac.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		T10000010000000000000001 /* LinkMedic-iOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C10000010000000000000001 /* Build configuration list for PBXNativeTarget "LinkMedic-iOS" */;
+			buildPhases = (
+				S10000010000000000000001 /* Sources */,
+				B10000010000000000000001 /* Frameworks */,
+				R10000010000000000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "LinkMedic-iOS";
+			packageProductDependencies = (
+				P10000010000000000000001 /* LinkMedicKit */,
+			);
+			productName = LinkMedic;
+			productReference = F20000010000000000000001 /* LinkMedic.app */;
+			productType = "com.apple.product-type.application";
+		};
+		T20000010000000000000001 /* LinkMedic-macOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C20000010000000000000001 /* Build configuration list for PBXNativeTarget "LinkMedic-macOS" */;
+			buildPhases = (
+				S20000010000000000000001 /* Sources */,
+				B20000010000000000000001 /* Frameworks */,
+				R20000010000000000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "LinkMedic-macOS";
+			packageProductDependencies = (
+				P10000020000000000000001 /* LinkMedicKit */,
+			);
+			productName = LinkMedicMac;
+			productReference = F20000020000000000000001 /* LinkMedicMac.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		010000010000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = C00000010000000000000001 /* Build configuration list for PBXProject "LinkMedic" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = G10000010000000000000001;
+			packageReferences = (
+				L10000010000000000000001 /* XCLocalSwiftPackageReference "LinkMedicKit" */,
+			);
+			productRefGroup = G20000010000000000000001 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				T10000010000000000000001 /* LinkMedic-iOS */,
+				T20000010000000000000001 /* LinkMedic-macOS */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		R10000010000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000070000000000000001 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		R20000010000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A20000070000000000000001 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		S10000010000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000010000000000000001 /* LinkMedicIOSApp.swift in Sources */,
+				A10000020000000000000001 /* TelemetryTheme.swift in Sources */,
+				A10000030000000000000001 /* PulseDashboardView.swift in Sources */,
+				A10000040000000000000001 /* OutageTimelineView.swift in Sources */,
+				A10000050000000000000001 /* DossierExportView.swift in Sources */,
+				A10000060000000000000001 /* HardwareSetupView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		S20000010000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A20000010000000000000001 /* LinkMedicMacApp.swift in Sources */,
+				A20000020000000000000001 /* TelemetryTheme.swift in Sources */,
+				A20000030000000000000001 /* PulseDashboardView.swift in Sources */,
+				A20000040000000000000001 /* OutageTimelineView.swift in Sources */,
+				A20000050000000000000001 /* DossierExportView.swift in Sources */,
+				A20000060000000000000001 /* HardwareSetupView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		D00000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CURRENT_PROJECT_VERSION = 2;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		D00000020000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CURRENT_PROJECT_VERSION = 2;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0.0;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		D10000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = LinkMedic;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = be.ichim.linkmedic;
+				PRODUCT_NAME = LinkMedic;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		D10000020000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = LinkMedic;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = be.ichim.linkmedic;
+				PRODUCT_NAME = LinkMedic;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		D20000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = LinkMedic;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				PRODUCT_BUNDLE_IDENTIFIER = be.ichim.linkmedic.mac;
+				PRODUCT_NAME = LinkMedicMac;
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = macosx;
+			};
+			name = Debug;
+		};
+		D20000020000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = LinkMedic;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				PRODUCT_BUNDLE_IDENTIFIER = be.ichim.linkmedic.mac;
+				PRODUCT_NAME = LinkMedicMac;
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = macosx;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		C00000010000000000000001 /* Build configuration list for PBXProject "LinkMedic" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D00000010000000000000001 /* Debug */,
+				D00000020000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C10000010000000000000001 /* Build configuration list for PBXNativeTarget "LinkMedic-iOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D10000010000000000000001 /* Debug */,
+				D10000020000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C20000010000000000000001 /* Build configuration list for PBXNativeTarget "LinkMedic-macOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D20000010000000000000001 /* Debug */,
+				D20000020000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		L10000010000000000000001 /* XCLocalSwiftPackageReference "LinkMedicKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = LinkMedicKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		P10000010000000000000001 /* LinkMedicKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = L10000010000000000000001 /* XCLocalSwiftPackageReference "LinkMedicKit" */;
+			productName = LinkMedicKit;
+		};
+		P10000020000000000000001 /* LinkMedicKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = L10000010000000000000001 /* XCLocalSwiftPackageReference "LinkMedicKit" */;
+			productName = LinkMedicKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 010000010000000000000001 /* Project object */;
+}

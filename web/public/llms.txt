@@ -1,0 +1,43 @@
+# LinkMedic
+
+> Silent ISP-freeze watchdog daemon (Go), native Swift 6 Apple app (iOS + macOS Menu Bar), and ISP Escalation / Refund Dossier PDF generator.
+
+LinkMedic detects silent bridge-mode cable and fiber modem freezes where physical Ethernet link stays UP and ICMP/DNS probes still answer, yet every new TCP, TLS, HTTPS, or WireGuard connection silently black-holes — fooling router WAN SLA checks (such as UniFi OS WAN SLA) while dual-WAN backup (Starlink or 5G) sits ready.
+
+## Core Invariants (Anti-Boot-Loop State Machine)
+
+Every `linkmedicd` daemon enforces six non-bypassable safety invariants verified across 10,000 randomized chaos ticks:
+
+1. **Consecutive failure threshold (`stuck_threshold`):** Default `3` ticks (~3.5 min), enforced floor `>= 2`.
+2. **Backup WAN hold-down (`backup_hold_down_mins`):** Default `15 min`, enforced floor `>= 10 min` so it never collides with UniFi's 600 s WAN SLA hold-down.
+3. **Hard cycle cooldown (`cycle_cooldown_mins`):** Default `120 min`, enforced floor `>= 30 min`.
+4. **24-hour circuit breaker (`max_cycles_per_24h`):** Default `4` cycles, enforced range `1..6`; halts auto-cycling during upstream area outages and flags `CIRCUIT_OPEN` for ISP escalation.
+5. **Pre-send unreachable guard:** Pre-send TCP/TLS dial errors to the smart plug (`PRE_SEND_UNREACHABLE`) never burn cooldown or 24-hour retry budget.
+6. **Gateway self-sabotage & CSRF guard:** Refuses startup if `plug.base_url` host matches `unifi.base_url`; rejects cross-origin browser requests (`403 Forbidden`); requires `LINKMEDIC_API_TOKEN` for non-loopback binds (`401 Unauthorized`).
+
+## Supported Hardware
+
+- **Smart Plug Drivers:** Shelly Gen2/Gen3 local RPC (`Switch.Set` with firmware `toggle_after` hardware restore), Homey Pro local flow/device (`OFF 30s -> ON` inside hub), TP-Link Kasa/Tapo & Matter bridge, and built-in safe Offline Hardware Simulator.
+- **Dual-WAN Gateways:** UniFi Cloud Gateway Ultra / UDM SE (read-only API health + `wan_sla` drift detector), OPNsense, pfSense, and generic dual-WAN routers with Starlink or 5G backup.
+- **Native Apple Client:** Swift 6 / SwiftUI universal app for iOS 18+/26 and macOS 15+ (`MenuBarExtra` live HUD with two-step guarded cycle confirmation + CoreGraphics A4 ISP Escalation & Refund PDF).
+
+## Machine-Readable Endpoints & Agent Tools
+
+- **Web Home & Interactive Failover Simulator:** https://linkmedic.ichim.me/
+- **OpenAPI 3.1 Specification:** https://linkmedic.ichim.me/openapi.json (alias: https://linkmedic.ichim.me/api/openapi.json)
+- **Public Read-Only Failover Simulator API:** `POST https://linkmedic.ichim.me/api/v1/simulate`
+- **Streamable HTTP MCP Endpoint (JSON-RPC 2.0):** `POST https://linkmedic.ichim.me/mcp`
+- **MCP Server Discovery:** https://linkmedic.ichim.me/.well-known/mcp.json
+- **WebMCP Browser Tools (`navigator.modelContext`):** `simulate_wan_outage`, `generate_isp_escalation_dossier`
+- **Source Code (MIT Daemon + Swift 6 App):** https://github.com/eeschimosu/linkmedic
+
+## Local Daemon REST API (`http://127.0.0.1:8742`)
+
+- `GET /healthz` — Liveness probe (`{ ok, version }`)
+- `GET /api/v1/status` — Current FSM state, WAN interfaces, TCP/TLS endpoint probe results, cooldown remaining, 24h cycle count
+- `GET /api/v1/outages` — Chronological append-only `outages.jsonl` forensic ledger
+- `GET /api/v1/dossier` — Structured ISP Escalation & Refund Dossier JSON (`?format=markdown` returns raw Markdown)
+- `POST /api/v1/cycle` — Guarded manual smart-plug power cycle (`{ "confirm": true, "reason": "..." }`)
+- `POST /api/v1/arm` — Toggle automatic silent-freeze cycling (`{ "armed": true|false }`)
+- `GET /api/v1/events` — Server-Sent Events (SSE) live telemetry stream
+- `POST /api/v1/sim/scenario` — Offline scenario injector (registered only when started with `--sim-mode`)

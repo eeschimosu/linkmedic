@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1024" y2="1024" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#132032"/>
+      <stop offset="100%" stop-color="#091019"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="212" y1="164" x2="812" y2="860" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="55%" stop-color="#1D4ED8"/>
+      <stop offset="100%" stop-color="#0EA5E9"/>
+    </linearGradient>
+    <linearGradient id="pulse" x1="180" y1="520" x2="844" y2="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="46%" stop-color="#10B981"/>
+      <stop offset="54%" stop-color="#F59E0B"/>
+      <stop offset="72%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+    <linearGradient id="bezel" x1="512" y1="0" x2="512" y2="1024" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="28%" stop-color="#FFFFFF" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.4"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="228" fill="url(#bg)"/>
+  <rect x="18" y="18" width="988" height="988" rx="210" stroke="url(#bezel)" stroke-width="6"/>
+  <!-- Precision instrument calibration ticks -->
+  <g stroke="#334155" stroke-width="6" stroke-linecap="round" opacity="0.55">
+    <line x1="512" y1="96" x2="512" y2="132"/>
+    <line x1="512" y1="892" x2="512" y2="928"/>
+    <line x1="96" y1="512" x2="132" y2="512"/>
+    <line x1="892" y1="512" x2="928" y2="512"/>
+  </g>
+  <!-- Guarded relay power-cycle ring -->
+  <path d="M 652 218 A 326 326 0 1 1 372 218" stroke="url(#ring)" stroke-width="46" stroke-linecap="round"/>
+  <!-- Power stem at top -->
+  <line x1="512" y1="148" x2="512" y2="304" stroke="#60A5FA" stroke-width="46" stroke-linecap="round"/>
+  <!-- Dual-WAN failover telemetry heartbeat -->
+  <path d="M 212 544 L 340 544 L 404 416 L 472 674 L 548 452 L 604 596 L 664 544 L 812 544"
+        stroke="url(#pulse)" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Failover node dot -->
+  <circle cx="548" cy="452" r="24" fill="#F59E0B"/>
+  <circle cx="812" cy="544" r="22" fill="#34D399"/>
+</svg>
