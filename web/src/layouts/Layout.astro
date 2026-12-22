@@ -6,10 +6,11 @@ interface Props {
   title: string;
   description: string;
   noindex?: boolean;
+  canonicalPath?: string;
 }
 
-const { title, description, noindex = false } = Astro.props;
-const canonicalUrl = `${SITE_URL}/`;
+const { title, description, noindex = false, canonicalPath = '/' } = Astro.props;
+const canonicalUrl = `${SITE_URL}${canonicalPath}`;
 
 const structuredData = [
   {
