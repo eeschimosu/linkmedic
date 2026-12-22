@@ -2,7 +2,7 @@
 
 **Silent ISP-freeze watchdog, anti-boot-loop smart-plug auto-recovery, and timestamped ISP outage dossier generator.**
 
-**[Live Interactive Demo & Chart Recorder → `linkmedic.ichim.me`](https://linkmedic.ichim.me)**
+**[Live Interactive Demo & Chart Recorder → `linkmedic.iglustar.io`](https://linkmedic.iglustar.io)**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 

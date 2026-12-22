@@ -11,7 +11,7 @@
 | Swift 6 Core & PDF (`apple/LinkMedicKit/`) | `swift test` | **PASS** — 3/3 Swift Testing tests passed in `0.096 s`, including live CoreGraphics A4 PDF generation & `PDFDocument` text extraction verification. |
 | Native iOS Target (`apple/`) | `xcodebuild -scheme LinkMedic-iOS` (iOS 26.4 SDK) | **BUILD SUCCEEDED** — Installed & verified live in iOS 26.4 Simulator via T3 `device_*` tools. |
 | Native macOS Target (`apple/`) | `xcodebuild -scheme LinkMedic-macOS` (macOS 27.3 SDK) | **BUILD SUCCEEDED** — `LinkMedicMac.app` with `MenuBarExtra` + `NavigationSplitView` (`1.1 MB` binary). |
-| Astro 5 Landing Page (`web/`) | `pnpm check && pnpm lint && pnpm build` | **PASS** — 0 Astro/TS errors, 0 `oxlint` warnings, built in `736 ms`, deployed live to `https://linkmedic.ichim.me`. |
+| Astro 5 Landing Page (`web/`) | `pnpm check && pnpm lint && pnpm build` | **PASS** — 0 Astro/TS errors, 0 `oxlint` warnings, built in `736 ms`, deployed live to `https://linkmedic.iglustar.io`. |
 | Playwright E2E (`1440×900` + `390×844`) | Headless Chrome desktop & mobile | **PASS** — 0 JS/console errors, 0 horizontal overflow on desktop & mobile, all interactive tabs verified. |
 
 ## 2. Human-Role Walkthroughs (Live iOS Simulator + Web)
@@ -58,7 +58,7 @@
 5. **macOS Menu Bar HUD two-step confirmation guard (`apple/macOS/LinkMedicMacApp.swift`):** Eliminated accidental 1-click relay cuts in `MenuBarExtra` by adding an inline two-step confirmation prompt, plus live dual-WAN latency pills and waveform sparkline.
 6. **iOS Dossier button alignment (`apple/Shared/Views/DossierExportView.swift`):** Fixed 2-line button wrap (`Refresh PDF` + `Share PDF` sit flush on one line).
 
-### Auth & Edge Exposure Verification (`https://linkmedic.ichim.me`)
+### Auth & Edge Exposure Verification (`https://linkmedic.iglustar.io`)
 - Public marketing site, live interactive failover simulator, macOS HUD preview, and open-source daemon docs remain 100% open (no login wall on `/`).
 - Static edge Worker (`workers_dev: false`) exposes zero admin, debug, or database endpoints (`404` verified on `/admin`, `/debug`, `/api/v1/status`, `/.env`).
 - Local daemon mutating endpoints protected by bearer auth (`401`) + loopback CORS/CSRF guard (`403`) + simulator isolation (`404` when disabled).
@@ -71,7 +71,7 @@
 3. **[MEDIUM] Strict plug/gateway URL validation (`daemon/internal/config/config.go`):** Rejects malformed/non-HTTP(S) URLs and missing `plug.base_url` on non-mock drivers, and performs case-insensitive gateway self-sabotage hostname comparison. Covered by expanded `TestConfigSafetyFloorsRejectDangerousSettings`.
 4. **[LOW] Safe-by-default ConfigBuilder snippets (`web/src/components/ConfigBuilder.tsx`):** Defaults all sample configs to `"dry_run": true` / `"armed": false` and `docker run ... --dry-run=true` with explicit activation instructions.
 
-### Live SEO/AEO + Agent-Ready Layer (`https://linkmedic.ichim.me`)
+### Live SEO/AEO + Agent-Ready Layer (`https://linkmedic.iglustar.io`)
 - **SEO & AEO:** `/robots.txt` (`text/plain`), `/sitemap.xml` (`application/xml`), `/llms.txt` (`text/markdown`), `<link rel="canonical">`, `SoftwareApplication` + `FAQPage` JSON-LD.
 - **OpenAPI 3.1:** `GET /openapi.json` and `GET /api/openapi.json` + public read-only `POST /api/v1/simulate`.
 - **WebMCP:** Feature-detected `navigator.modelContext.registerTool` registering `simulate_wan_outage` (wired live to hero simulator via `linkmedic:simulate`) and `generate_isp_escalation_dossier`.
@@ -82,8 +82,8 @@
 - **Design Director Consult (1 Opus 5.5 call):** Audited against Scrolltide `house-style.md` + `patterns/`. Built strictly by Gemini Neon.
 - **Signature Scroll Moment (`#incident`, 420svh desktop / 360svh portrait):** Single-rAF + Lenis (`lerp: 0.09`) pinned drawn-path topology (`web/src/components/IncidentScrollStage.astro`) tracing live `#3CF5B8` signal mint pulse across WAN1 -> silent bridge freeze while `UNIFI SLA` stays `HEALTHY` -> smart plug cuts `13.7 W -> 0.0 W` -> Starlink/LTE 2 s failover -> WAN1 healed -> 120-min cooldown ring -> `OUT-SIM-004 · 3m 32s` -> `#05070c` ink apron.
 - **Scrolltide House Style Verbatim:** Clinical ink `#05070c`, single signal mint accent `#3CF5B8`, self-hosted WOFF2 fonts (`Archivo Variable`, `Inter Variable`, `Instrument Serif` italic on `"froze"`, `JetBrains Mono Variable`), `999px` pills, `28px` cards, `4px` HUD chips + single A4 paper dossier object (`#efe9df` / `#14161a`), edge-to-edge measured `LinkMedic` wordmark (`fitWordmark`).
-- **Top 100x Product & Trust Upgrades:** Env-driven `SITE_URL` (`https://linkmedic.ichim.me`, ready for `linkmedic.app`), real Prometheus `GET /metrics` endpoint in `linkmedicd`, Router-Lie lead column on Dossier with illustrative formula + RFC-7042 doc MACs (scrubbed private strings), real 1:1 24px macOS Menu Bar strip + iOS TestFlight (`6850350380`) + 7-day Detect-Only onboarding.
-- **Live Verification (`https://linkmedic.ichim.me`):** Playwright 0%, 25%, 50%, 75%, 100% scroll verified on `1440×900` + `390×844` (0 sideways scroll, 0 console/CSP errors, WebMCP + JSON-LD + all Phase 4 SEO/AEO/OpenAPI/MCP/JSON-404 endpoints green).
+- **Top 100x Product & Trust Upgrades:** Env-driven `SITE_URL` (`https://linkmedic.iglustar.io`, ready for `linkmedic.app`), real Prometheus `GET /metrics` endpoint in `linkmedicd`, Router-Lie lead column on Dossier with illustrative formula + RFC-7042 doc MACs (scrubbed private strings), real 1:1 24px macOS Menu Bar strip + iOS TestFlight (`6850350380`) + 7-day Detect-Only onboarding.
+- **Live Verification (`https://linkmedic.iglustar.io`):** Playwright 0%, 25%, 50%, 75%, 100% scroll verified on `1440×900` + `390×844` (0 sideways scroll, 0 console/CSP errors, WebMCP + JSON-LD + all Phase 4 SEO/AEO/OpenAPI/MCP/JSON-404 endpoints green).
 
 ## 7. Phase 6 Light by Default + Daylight Instrument Redesign (22 Dec 2026)
 

@@ -4,7 +4,7 @@ import { handleRequest, resetRateLimiterForTests } from "./index.ts";
 
 test("GET /openapi.json and /api/openapi.json serve valid OpenAPI 3.1.0 spec", async () => {
   for (const path of ["/openapi.json", "/api/openapi.json"]) {
-    const res = await handleRequest(new Request(`https://linkmedic.ichim.me${path}`));
+    const res = await handleRequest(new Request(`https://linkmedic.iglustar.io${path}`));
     assert.equal(res.status, 200);
     assert.match(res.headers.get("content-type") ?? "", /application\/json/);
     const doc = (await res.json()) as { openapi: string; paths: Record<string, unknown> };
@@ -16,14 +16,16 @@ test("GET /openapi.json and /api/openapi.json serve valid OpenAPI 3.1.0 spec", a
 });
 
 test("GET /.well-known/mcp.json advertises Streamable HTTP MCP discovery", async () => {
-  const res = await handleRequest(new Request("https://linkmedic.ichim.me/.well-known/mcp.json"));
+  const res = await handleRequest(
+    new Request("https://linkmedic.iglustar.io/.well-known/mcp.json"),
+  );
   assert.equal(res.status, 200);
   const doc = (await res.json()) as {
     transport: { type: string; endpoint: string };
     tools: unknown[];
   };
   assert.equal(doc.transport.type, "streamable-http");
-  assert.equal(doc.transport.endpoint, "https://linkmedic.ichim.me/mcp");
+  assert.equal(doc.transport.endpoint, "https://linkmedic.iglustar.io/mcp");
   assert.equal(doc.tools.length, 3);
 });
 
@@ -31,7 +33,7 @@ test("POST /mcp handles initialize, ping, tools/list, tools/call, and notificati
   resetRateLimiterForTests();
   const postMcp = (payload: unknown) =>
     handleRequest(
-      new Request("https://linkmedic.ichim.me/mcp", {
+      new Request("https://linkmedic.iglustar.io/mcp", {
         method: "POST",
         headers: { "Content-Type": "application/json", "CF-Connecting-IP": "198.51.100.10" },
         body: JSON.stringify(payload),
@@ -114,7 +116,7 @@ test("POST /mcp handles initialize, ping, tools/list, tools/call, and notificati
 test("POST /api/v1/simulate enforces rate limit and unknown /api/* returns 404", async () => {
   resetRateLimiterForTests();
   const res = await handleRequest(
-    new Request("https://linkmedic.ichim.me/api/v1/simulate", {
+    new Request("https://linkmedic.iglustar.io/api/v1/simulate", {
       method: "POST",
       headers: { "Content-Type": "application/json", "CF-Connecting-IP": "198.51.100.77" },
       body: JSON.stringify({ mode: "unprotected" }),
@@ -125,7 +127,7 @@ test("POST /api/v1/simulate enforces rate limit and unknown /api/* returns 404",
   assert.equal(body.call_survived, false);
   assert.equal(body.hardware_touched, false);
 
-  const missing = await handleRequest(new Request("https://linkmedic.ichim.me/api/v1/status"));
+  const missing = await handleRequest(new Request("https://linkmedic.iglustar.io/api/v1/status"));
   assert.equal(missing.status, 404);
 });
 

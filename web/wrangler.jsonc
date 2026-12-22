@@ -5,7 +5,7 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": false,
   "vars": {
-    "SITE_URL": "https://linkmedic.ichim.me"
+    "SITE_URL": "https://linkmedic.iglustar.io"
   },
   "assets": {
     "directory": "./dist",
@@ -23,6 +23,10 @@
     ]
   },
   "routes": [
+    {
+      "pattern": "linkmedic.iglustar.io",
+      "custom_domain": true
+    },
     {
       "pattern": "linkmedic.ichim.me",
       "custom_domain": true

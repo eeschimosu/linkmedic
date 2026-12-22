@@ -1,22 +1,24 @@
 # LinkMedic Domain & Cloudflare Routing Plan
 
-**Live Demo URL:** `https://linkmedic.ichim.me` (deployed via Wrangler v4 to `linkmedic-web`, `workers_dev: false`, custom domain active).
+**Canonical Live URL:** `https://linkmedic.iglustar.io` (deployed via Wrangler v4 to `linkmedic-web`, `workers_dev: false`, custom domain active).
+**Compatibility Alias:** `https://linkmedic.ichim.me` (kept active on the same Worker with canonical `https://linkmedic.iglustar.io` so existing links never break).
 **Target Product Domain:** `linkmedic.app` (env-driven via `SITE_URL`).
 
-## 1. Current Routing (`linkmedic.ichim.me`)
+## 1. Current Routing (`linkmedic.iglustar.io`)
 
 | Hostname | Target | Role |
 |---|---|---|
-| `linkmedic.ichim.me` | Cloudflare Worker (`linkmedic-web`) | Astro 5 + React 19 + Tailwind v4 site, interactive failover recorder, OpenAPI & Streamable HTTP MCP |
-| `dl.linkmedic.ichim.me` | Cloudflare R2 bucket (`linkmedic-releases`, planned) | Signed Go daemon binaries (`linux/amd64`, `linux/arm64`, `darwin/arm64`), SHA-256 checksums |
-| `linkmedic.ichim.me/.well-known/apple-app-site-association` | Static JSON (`application/json`) | iOS/macOS Universal Links for local daemon pairing QR |
+| `linkmedic.iglustar.io` | Cloudflare Worker (`linkmedic-web`) | Astro 5 + React 19 + Tailwind v4 site, interactive failover recorder, OpenAPI & Streamable HTTP MCP |
+| `linkmedic.ichim.me` | Cloudflare Worker (`linkmedic-web`) | Legacy alias serving canonical `https://linkmedic.iglustar.io` |
+| `dl.linkmedic.iglustar.io` | Cloudflare R2 bucket (`linkmedic-releases`, planned) | Signed Go daemon binaries (`linux/amd64`, `linux/arm64`, `darwin/arm64`), SHA-256 checksums |
+| `linkmedic.iglustar.io/.well-known/apple-app-site-association` | Static JSON (`application/json`) | iOS/macOS Universal Links for local daemon pairing QR |
 
 ## 2. Dedicated Launch Domain Migration (`linkmedic.app`)
 
 When migrating to `linkmedic.app`:
 - Add `linkmedic.app/*` route to the `linkmedic-web` Worker and set `SITE_URL=https://linkmedic.app`.
 - Add `www.linkmedic.app` -> `https://linkmedic.app/$1` (301 redirect rule).
-- Keep `linkmedic.ichim.me` as a permanent redirect or staging mirror.
+- Keep `linkmedic.iglustar.io` and `linkmedic.ichim.me` pointing cleanly at the canonical domain.
 
 ## 3. Wrangler Configuration (`web/wrangler.jsonc`)
 

@@ -4,5 +4,5 @@ contact_links:
     url: https://github.com/eeschimosu/linkmedic/security/advisories/new
     about: Report auth, CSRF, or hardware-safety issues privately instead of opening a public issue.
   - name: Live Interactive Failover Demo
-    url: https://linkmedic.ichim.me
+    url: https://linkmedic.iglustar.io
     about: Inspect the scrubbable chart recorder, menu bar HUD, and A4 ISP escalation dossier live.

@@ -1,7 +1,7 @@
 export const SITE_URL = (
   import.meta.env.SITE_URL ||
   import.meta.env.PUBLIC_SITE_URL ||
-  "https://linkmedic.ichim.me"
+  "https://linkmedic.iglustar.io"
 ).replace(/\/$/, "");
 
 export const TESTFLIGHT_APP_ID = "6850350380";
