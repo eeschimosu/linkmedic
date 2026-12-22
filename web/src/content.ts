@@ -102,7 +102,9 @@ export const COPY = {
   setup: {
     title: "Start by only watching",
     lede: "Without a smart plug, LinkMedic just records what it sees. Run it for a week, read the log, then decide whether to let it switch the power.",
-    beta: "LinkMedic is in private beta. The source code and the TestFlight build are by invitation for now.",
+    beta: REPO_IS_PUBLIC
+      ? "The source code is MIT open-source on GitHub; the iPhone TestFlight beta is by invitation for now."
+      : "LinkMedic is in private beta. The source code and the TestFlight build are by invitation for now.",
     parts: [
       {
         name: "Watchdog",
