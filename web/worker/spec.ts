@@ -553,6 +553,7 @@ LinkMedic detects silent bridge-mode cable and fiber modem freezes where physica
 - Web Home & Interactive Scroll Telemetry: ${base}/
 - OpenAPI 3.1 Specification: ${base}/openapi.json (alias: ${base}/api/openapi.json)
 - Site Check ("is it the site, or your line?"): ${base}/check/ (JSON: GET ${base}/api/v1/check?url=example.com, badge: GET ${base}/api/v1/badge.svg?url=example.com)
+- Link Inspector (broken links and redirect chains in pasted text): ${base}/#links
 - Same check from your own connection: \`linkmedicd check example.com\` (Go), or as a GitHub Action: \`uses: eeschimosu/linkmedic@main\`
 - Public Read-Only Failover Simulator API: POST ${base}/api/v1/simulate
 - Streamable HTTP MCP Endpoint (JSON-RPC 2.0): POST ${base}/mcp

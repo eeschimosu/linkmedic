@@ -134,7 +134,7 @@ func TestRedirects(t *testing.T) {
 }
 
 func TestStatusLevels(t *testing.T) {
-	for status, want := range map[int]Level{200: OK, 403: Warn, 404: Fail, 410: Fail, 429: Warn, 503: Fail} {
+	for status, want := range map[int]Level{200: OK, 403: Warn, 404: Fail, 410: Fail, 429: Warn, 503: Fail, 999: Warn} {
 		if got := answerCheck(Hop{Status: status}).Level; got != want {
 			t.Errorf("HTTP %d: got %s, want %s", status, got, want)
 		}

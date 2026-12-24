@@ -440,7 +440,8 @@ func answerCheck(h Hop) Check {
 	switch {
 	case h.Error != "":
 		c.Level, c.Detail = Fail, upperFirst(h.Error)+"."
-	case h.Status >= 500, h.Status == http.StatusNotFound, h.Status == http.StatusGone:
+	// 999 and the like are not server faults: LinkedIn uses it to turn automated checks away.
+	case h.Status >= 500 && h.Status < 600, h.Status == http.StatusNotFound, h.Status == http.StatusGone:
 		c.Level, c.Detail = Fail, fmt.Sprintf("HTTP %d after %d ms.", h.Status, h.MS)
 	case h.Status >= 400:
 		c.Level, c.Detail = Warn, fmt.Sprintf("HTTP %d. The server is up but refused this request. Some sites block automated checks.", h.Status)

@@ -188,5 +188,6 @@ Drafts for r/selfhosted, r/devops and r/networking are in [`LAUNCH_PACK.md`](LAU
 |---|---|
 | GitHub "About" | `https://linkmedic.iglustar.io` (already set) |
 | README badge examples | `/check/?url=…` |
+| README and site footer | `/#links`, the link inspector |
 | GitHub Action summary | Add a link to the full report once the Action is tagged |
 | `linkmedic.ichim.me` | Keeps working as an alias; every page names `linkmedic.iglustar.io` as canonical |

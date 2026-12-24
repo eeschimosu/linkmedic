@@ -24,6 +24,12 @@
 /app-*.webp
   Cache-Control: public, max-age=86400
 
+/hero-*.webp
+  Cache-Control: public, max-age=86400
+
+/og-image.webp
+  Cache-Control: public, max-age=86400
+
 /og-image.png
   Cache-Control: public, max-age=86400
 

@@ -108,10 +108,18 @@ import Layout from "../layouts/Layout.astro";
           <a href="/check/" class="text-link">
             the site check
           </a>
-          , the address you enter is sent to our Worker, which looks it up through Cloudflare's public
-          resolver and requests it from Cloudflare's network. The site you check sees Cloudflare, not
-          you. The report is kept for 60 seconds so the same address is not requested again and
-          again, then dropped. Leave out private links that contain a password or access token.
+          , the address you enter is sent to our Worker, which looks it up through Cloudflare's
+          public resolver and requests it from Cloudflare's network. The site you check sees
+          Cloudflare, not you. The report is kept for 60 seconds so the same address is not
+          requested again and again, then dropped. Leave out private links that contain a password
+          or access token.
+        </p>
+        <p class="mt-2.5 mb-0 text-ink-2">
+          <a href="/#links" class="text-link">
+            The link inspector
+          </a>{" "}
+          works the same way. The text you paste stays in your browser; only the web addresses found
+          in it are sent, one check per address, up to 10 at a time.
         </p>
       </section>
 

@@ -30,7 +30,8 @@ The site and the code can go live today. **Hold Show HN and Product Hunt until T
 | 2 | Tag a release | `@main` works, but people pin versions, and directory clocks start at the first tag. |
 | 3 | Write the Hacker News text yourself | HN forbids generated and AI-edited text. This pack gives you facts, not sentences. |
 | 4 | Read each subreddit's rules while signed in | Reddit blocks automated reading, so the rules below come from third parties. |
-| 5 | Decide what to say about the app | It is on TestFlight by invitation. Do not write "download" until there is a public link. |
+| 5 | Merge `swarm/studio-polish` and deploy the site | The new share card and the link inspector (`/#links`) are on that branch. Day 12 in `SOCIAL_30D.json` and gallery picture 6 need them live. |
+| 6 | Decide what to say about the app | It is on TestFlight by invitation. Do not write "download" until there is a public link. |
 
 ### Claims to keep straight
 
@@ -41,6 +42,8 @@ The site and the code can go live today. **Hold Show HN and Product Hunt until T
 | If the site works from outside, look at your own side first | "It is definitely you". A site can block a country or a provider | |
 | Sites behind Cloudflare show no expiry date in the web check; the command line version does | "Reads every certificate" | `web/worker/check.ts` |
 | Three connections a minute to 1.1.1.1, 8.8.8.8 and 9.9.9.9 | "Never talks to the internet" | `daemon/internal/config/config.go` |
+| The link inspector follows up to 10 links you paste | "Crawls your site": it does not open the page and look for links | `web/src/lib/links.ts` |
+| The inspector opens on example data and says so | Presenting the example as a live result | `web/src/components/LinkInspector.tsx` |
 | No account and no telemetry in the daemon and the app | "Nothing is ever sent": the web check sends the address you type to our Worker | `web/src/pages/privacy.astro` |
 | Dry run is the default; switching a plug takes three deliberate settings | "Plug and play" | `README.md` |
 | MIT licence | | `LICENSE` |
@@ -97,6 +100,7 @@ Is it the site, or your line?
 - `linkmedicd check example.com` follows redirects, reads the certificate chain and compares the result with your own line. Text, JSON or Markdown. Exit code 1 when something is wrong.
 - GitHub Action: `uses: eeschimosu/linkmedic@v0.3.0`. Fails when a site breaks or its certificate gets close to its end.
 - https://linkmedic.iglustar.io/check/ runs the same check from outside, with a link and an image to share.
+- https://linkmedic.iglustar.io/#links checks up to 10 pasted links and shows every redirect.
 - README badge, JSON API and an MCP tool, `check_site`.
 
 First tagged release. The watchdog itself is unchanged: dry run by default.
@@ -232,6 +236,7 @@ I'd like to know which smart plugs and routers you use, and what your last "is i
 | 3 | Homepage chart at 3:00, labelled "Simulation" | Green lights. No internet. |
 | 4 | Failed GitHub Action run with its summary | Hear about the certificate before your users do |
 | 5 | `docs/screenshots/macos-01-menubar-freeze.png` | In the menu bar (private beta) |
+| 6 | `/#links` with your own links checked, not the example | Where does this link really go? |
 
 ---
 

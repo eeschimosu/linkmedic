@@ -18,6 +18,8 @@ export const COPY = {
     line1: "Your router says online.",
     line2: "Your modem froze.",
     lede: "LinkMedic tests real connections every minute. When the modem locks up with every light still green, it restarts it through a smart plug and moves you to your backup line.",
+    imageAlt:
+      "A modem frozen in a block of ice with its green lights still on, cabled to a router that also shows green. A satellite dish waits as the backup line.",
     cta: "Set it up",
   },
   check: {
@@ -106,6 +108,18 @@ export const COPY = {
   evidence: {
     title: "Show your provider what the router missed",
     lede: "Every freeze is logged with what the router claimed next to what LinkMedic measured. The iPhone and Mac apps turn the log into an A4 PDF on your own device.",
+  },
+  links: {
+    title: "Find the broken link, and the detour",
+    lede: "Paste a page, a README or a list of addresses. Every link is followed one redirect at a time, so you see where it breaks, where it takes a detour and which address to use instead.",
+    exampleTab: "Example",
+    ownTab: "Your links",
+    exampleNote: "Example data, not a live check",
+    label: "Text with links",
+    placeholder: "https://example.com/old-page\n[Docs](https://example.com/docs)",
+    privacy:
+      "The text stays in your browser. Only the addresses in it are sent, to be checked from Cloudflare's network. Leave out private links.",
+    button: "Check links",
   },
   setup: {
     title: "Start by only watching",

@@ -236,6 +236,7 @@ test("status levels match the command-line tool", () => {
     [410, "fail"],
     [429, "warn"],
     [503, "fail"],
+    [999, "warn"],
   ] as const) {
     assert.equal(answerCheck({ url: "", ms: 1, hsts: false, status }).level, level);
   }

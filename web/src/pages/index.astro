@@ -4,6 +4,7 @@ import ConfigBuilder from "../components/ConfigBuilder";
 import DossierPreview from "../components/DossierPreview";
 import FreezeRecorder from "../components/FreezeRecorder";
 import HowItWorks from "../components/HowItWorks.astro";
+import LinkInspector from "../components/LinkInspector";
 import MenuBarDemo from "../components/MenuBarDemo";
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
@@ -20,17 +21,36 @@ const { safeguards, setup } = COPY;
 
   <main id="main" tabindex="-1">
     <section id="top" class="wrap pt-9 sm:pt-12 pb-16 sm:pb-24">
-      <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-x-12 gap-y-5">
-        <h1 class="hero-title m-0 lg:whitespace-nowrap shrink-0 max-lg:shrink">
-          {COPY.hero.line1}
-          <br />
-          {COPY.hero.line2}
-        </h1>
-        <p class="m-0 lg:pb-1.5 text-ink-2 leading-normal max-w-[50ch] lg:max-w-[44ch]">
-          {COPY.hero.lede}
-        </p>
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-x-8 gap-y-6">
+        <div class="lg:shrink-0">
+          <h1 class="hero-title m-0 lg:whitespace-nowrap">
+            {COPY.hero.line1}
+            <br />
+            {COPY.hero.line2}
+          </h1>
+          <p class="m-0 mt-5 text-ink-2 leading-normal max-w-[50ch]">{COPY.hero.lede}</p>
+        </div>
+        {/* Lazy, so the browser never fetches the picture of the theme that is hidden. */}
+        <div class="w-full max-w-[300px] md:max-w-[440px] self-center md:min-w-0">
+          <img
+            class="only-light block w-full h-auto"
+            src="/hero-light.webp"
+            width="1280"
+            height="874"
+            alt={COPY.hero.imageAlt}
+            loading="lazy"
+          />
+          <img
+            class="only-dark block w-full h-auto"
+            src="/hero-dark.webp"
+            width="1280"
+            height="874"
+            alt={COPY.hero.imageAlt}
+            loading="lazy"
+          />
+        </div>
       </div>
-      <div class="mt-7 sm:mt-9">
+      <div class="mt-7 sm:mt-8">
         <FreezeRecorder client:load />
       </div>
       <form
@@ -135,6 +155,16 @@ const { safeguards, setup } = COPY;
       </h2>
       <p class="lede mt-4 mb-9">{COPY.evidence.lede}</p>
       <DossierPreview client:visible />
+    </section>
+
+    <section id="links" class="border-t border-line" aria-labelledby="links-title">
+      <div class="wrap py-20 sm:py-28">
+        <h2 id="links-title" class="section-title m-0">
+          {COPY.links.title}
+        </h2>
+        <p class="lede mt-4 mb-9">{COPY.links.lede}</p>
+        <LinkInspector client:visible />
+      </div>
     </section>
 
     <section id="setup" class="bg-surface border-t border-line" aria-labelledby="setup-title">

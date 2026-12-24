@@ -132,7 +132,7 @@
       "title": "Where does this link really go?",
       "copy": "See every stop a link makes before the page opens.\n\ncurl -sIL http://github.com | grep -iE '^(HTTP|location)'",
       "visual_cue": "Short filmed from script lm-redirect-chain.",
-      "cta": "Check an address: linkmedic.iglustar.io/check"
+      "cta": "Check your own links: linkmedic.iglustar.io/#links"
     },
     {
       "day": 13,
