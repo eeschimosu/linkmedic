@@ -23,6 +23,7 @@ When migrating to `linkmedic.app`:
 ## 3. Wrangler Configuration (`web/wrangler.jsonc`)
 
 - Uses Cloudflare Workers Static Assets (`assets: { directory: "./dist" }`) with `compatibility_date: "2026-12-01"`.
+- MP4 requests go through the Worker (`run_worker_first`), which answers `Range` with `206 Partial Content`. Static assets always send the whole file, and Safari and iOS will not play that.
 - Account ID is supplied at deploy time via `CLOUDFLARE_ACCOUNT_ID` (never hardcoded in tracked files).
 - Deploy via:
   ```bash

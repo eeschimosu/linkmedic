@@ -8,6 +8,7 @@ import {
   type CheckDeps,
   type Report,
 } from "./check.ts";
+import { serveVideo } from "./media.ts";
 import {
   buildLlmsTxt,
   buildMcpDiscoveryDoc,
@@ -616,6 +617,7 @@ export async function handleRequest(request: Request, env?: Env): Promise<Respon
   }
 
   if (env?.ASSETS) {
+    if (path.endsWith(".mp4")) return serveVideo(request, env.ASSETS);
     return env.ASSETS.fetch(request);
   }
   return jsonResponse({ error: "Not found" }, 404);

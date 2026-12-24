@@ -28,7 +28,9 @@
       "/.well-known/mcp.json",
       "/robots.txt",
       "/sitemap.xml",
-      "/llms.txt"
+      "/llms.txt",
+      // Static assets ignore Range; the Worker answers it so Safari and iOS can play video.
+      "/*.mp4"
     ]
   },
   "routes": [
