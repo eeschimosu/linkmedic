@@ -20,11 +20,34 @@ private enum MacSection: String, CaseIterable, Identifiable {
 
 @main
 struct LinkMedicMacApp: App {
-    @State private var store = WatchdogStore()
-    @State private var selection: MacSection? = .pulse
+    @State private var store: WatchdogStore
+    @State private var selection: MacSection?
     @State private var confirmMenuCycle = false
     @State private var menuFeedback: String?
     @Environment(\.openWindow) private var openWindow
+
+    init() {
+        let s = WatchdogStore(persistSettings: true)
+        var initialSection: MacSection = .pulse
+        #if DEBUG
+        let args = ProcessInfo.processInfo.arguments
+        if args.contains("--ui-freeze") {
+            s.triggerSilentFreezeDemoStep()
+            s.triggerSilentFreezeDemoStep()
+            s.triggerSilentFreezeDemoStep()
+        }
+        if let idx = args.firstIndex(of: "--ui-tab"), idx + 1 < args.count {
+            switch args[idx + 1] {
+            case "outages": initialSection = .outages
+            case "dossier": initialSection = .dossier
+            case "hardware": initialSection = .hardware
+            default: initialSection = .pulse
+            }
+        }
+        #endif
+        _store = State(initialValue: s)
+        _selection = State(initialValue: initialSection)
+    }
 
     var body: some Scene {
         WindowGroup("LinkMedic Telemetry", id: "main") {
@@ -72,8 +95,12 @@ struct LinkMedicMacApp: App {
                 HStack(spacing: 8) {
                     hudPill(
                         label: store.profile.isp.provider,
-                        value: store.snapshot.tcpHealthy ? "\(store.snapshot.avgLatencyMS) ms" : "TCP Dead",
-                        tint: store.snapshot.tcpHealthy ? TelemetryTheme.signalOK : TelemetryTheme.signalFreeze
+                        value: (store.snapshot.activeWAN == "backup" && !store.snapshot.primaryCarrierUp)
+                            ? "Booting"
+                            : (store.snapshot.tcpHealthy ? "\(store.snapshot.avgLatencyMS) ms" : "TCP Dead"),
+                        tint: (store.snapshot.activeWAN == "backup" && !store.snapshot.primaryCarrierUp)
+                            ? TelemetryTheme.signalBackup
+                            : (store.snapshot.tcpHealthy ? TelemetryTheme.signalOK : TelemetryTheme.signalFreeze)
                     )
                     hudPill(
                         label: store.profile.isp.backupLabel,
@@ -113,13 +140,15 @@ struct LinkMedicMacApp: App {
                             .foregroundStyle(TelemetryTheme.signalFreeze)
                         HStack(spacing: 8) {
                             Button("Confirm Cycle", role: .destructive) {
-                                do {
-                                    try store.executeGuardedCycle(confirm: true, reason: "macOS menu bar guarded trigger")
-                                    menuFeedback = store.lastActionBanner
-                                } catch {
-                                    menuFeedback = error.localizedDescription
+                                Task {
+                                    do {
+                                        try await store.performGuardedCycle(confirm: true, reason: "macOS menu bar guarded trigger")
+                                        menuFeedback = store.lastActionBanner
+                                    } catch {
+                                        menuFeedback = error.localizedDescription
+                                    }
+                                    confirmMenuCycle = false
                                 }
-                                confirmMenuCycle = false
                             }
                             .buttonStyle(.borderedProminent)
                             .tint(TelemetryTheme.freezeFill)
@@ -181,11 +210,27 @@ struct LinkMedicMacApp: App {
         } label: {
             HStack(spacing: 4) {
                 Image(systemName: store.state == .healthy ? "waveform.path.ecg" : TelemetryTheme.symbol(for: store.state))
-                Text(store.snapshot.activeWAN == "backup" ? store.profile.isp.backupLabel : (store.snapshot.tcpHealthy ? "\(store.snapshot.avgLatencyMS)ms" : "FREEZE"))
+                Text(menuBarLabelText)
                     .monospacedDigit()
             }
         }
         .menuBarExtraStyle(.window)
+    }
+
+    private var menuBarLabelText: String {
+        if store.snapshot.activeWAN == "backup" {
+            return store.profile.isp.backupLabel
+        }
+        switch store.state {
+        case .degraded:
+            return "CHECK \(store.consecutiveFailures)/\(store.profile.hysteresis.stuckThreshold)"
+        case .silentFreeze, .circuitOpen:
+            return "FREEZE"
+        case .cyclingPlug, .recovering:
+            return "BOOTING"
+        case .healthy, .cooldownLocked:
+            return "\(store.snapshot.avgLatencyMS)ms"
+        }
     }
 
     private func hudPill(label: String, value: String, tint: Color) -> some View {

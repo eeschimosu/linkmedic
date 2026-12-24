@@ -46,22 +46,22 @@ BUILT-IN OFFLINE HARDWARE SIMULATOR
 Try every feature immediately with zero external hardware. Rehearse a silent bridge-mode freeze, watch TCP/TLS probes fail while carrier and DNS stay green, test the two-step guarded smart-plug recovery confirmation in Dry-Run mode, and export a real CoreGraphics A4 PDF dossier offline.
 
 INDEPENDENT MULTI-ENDPOINT WAN VERIFICATION
-• Probes fresh TCP + TLS handshakes across three independent endpoints (1.1.1.1:443, 8.8.8.8:443, 9.9.9.9:443)
-• Compares primary WAN status against hot-standby backup (Starlink, 5G, LTE)
-• Detects UniFi WAN SLA configuration drift alongside real-time latency waveforms
-• Native macOS Menu Bar HUD displays live latency, FREEZE alerts, and two-step guarded power-cycle controls
+• Pairs with the open-source linkmedicd watchdog daemon (which probes fresh TCP + TLS handshakes across 1.1.1.1:443, 8.8.8.8:443, and 9.9.9.9:443 and checks UniFi WAN SLA drift)
+• Displays primary WAN vs hot-standby backup (Starlink, 5G, LTE) with live latency waveforms and real-time polling
+• Native macOS Menu Bar HUD displays live latency, CHECK 1/3 warnings, FREEZE alerts, and two-step guarded power-cycle controls
 
-ANTI-BOOT-LOOP SAFETY INVARIANTS
+ANTI-BOOT-LOOP SAFETY INVARIANTS (ENFORCED BY LINKMEDICD & DISPLAYED IN-APP)
 • Minimum 2+ consecutive failed ticks (default 3) before confirming a freeze
 • Minimum 10+ minute backup hold-down (default 15 min) to avoid router SLA collisions
-• Minimum 30+ minute cycle cooldown (default 120 min) persisted across restarts
+• Minimum 30+ minute cycle cooldown (default 120 min) persisted atomically across daemon restarts
 • Hard 24-hour circuit breaker (1–6 cycles, default 4) halts cycling during upstream area outages
 • Dry-Run safety lock enabled by default; two-step confirmation required for manual cycles
-• Gateway host lock refuses configurations that target your router instead of the modem plug
+• Gateway host lock prevents targeting your router instead of the modem smart plug
 
 ONE-TAP ISP ESCALATION & REFUND DOSSIER PDF
-• Renders a crisp A4 vector PDF locally on-device with CoreGraphics
-• Includes modem model, bridge-mode proof, carrier-UP vs TCP-dead timestamps in UTC, downtime total, and estimated SLA credit
+• Renders a paginated A4 vector PDF locally on-device with CoreGraphics
+• Clearly watermarks simulator rehearsals as SIMULATED SAMPLE so sample data is never confused with live evidence
+• Includes editable account reference and monthly fee, UTC timestamps, carrier-UP + DNS-green proof, downtime totals, and illustrative pro-rata SLA estimate
 • Share directly via the system Share sheet to ISP support tickets or telecom ombudsman escalations
 
 100% LOCAL-FIRST & OPEN SOURCE (MIT)
@@ -90,7 +90,7 @@ Initial release of LinkMedic for iOS and macOS:
 | **Do you or your third-party partners collect data from this app?** | **No, we do not collect data from this app.** |
 | **App Store Privacy Nutrition Label** | **Data Not Collected** |
 | **Tracking (`NSPrivacyTracking`)** | `false` — zero tracking domains, zero advertising identifiers, zero third-party SDKs |
-| **Required Reason API (`PrivacyInfo.xcprivacy`)** | `NSPrivacyAccessedAPICategoryUserDefaults` with reason `CA92.1` (stores local appearance preference `Light`/`Dark`/`System` via `@AppStorage`) |
+| **Required Reason API (`PrivacyInfo.xcprivacy`)** | `NSPrivacyAccessedAPICategoryUserDefaults` with reason `CA92.1` (stores appearance mode and local `HardwareProfile` on-device; optional daemon bearer token stored in Apple Keychain) |
 | **Local Network Permission (`NSLocalNetworkUsageDescription`)** | Declared on iOS: connects exclusively to the user-configured local `linkmedicd` daemon on LAN/Tailnet |
 
 ---
@@ -143,11 +143,17 @@ Verified and fixed in [`apple/LinkMedic.xcodeproj/project.pbxproj`](../apple/Lin
 All assets are opaque RGB PNG24 (`hasAlpha: no`) matching exact App Store Connect upload dimensions:
 
 ### iPhone 6.9" Display (`1320 × 2868`)
-1. [`docs/screenshots/iphone-6.9-01-silent-freeze.png`](screenshots/iphone-6.9-01-silent-freeze.png) — Confirmed silent bridge freeze (`Link UP · TCP Dead`, 0/3 TLS timeouts, red chart drop).
-2. [`docs/screenshots/iphone-6.9-02-isp-dossier.png`](screenshots/iphone-6.9-02-isp-dossier.png) — On-device CoreGraphics A4 ISP Escalation & Refund Dossier PDF preview + Share.
+1. [`docs/screenshots/iphone-6.9-01-silent-freeze.png`](screenshots/iphone-6.9-01-silent-freeze.png) — Confirmed silent bridge freeze (`Link UP · TCP Dead`, `Telenet · no traffic`, dashed freeze waveform).
+2. [`docs/screenshots/iphone-6.9-02-isp-dossier.png`](screenshots/iphone-6.9-02-isp-dossier.png) — On-device CoreGraphics A4 ISP Escalation Dossier PDF preview with `SIMULATED SAMPLE` badge and primary `Share PDF` action.
 3. [`docs/screenshots/iphone-6.9-03-pulse-verified.png`](screenshots/iphone-6.9-03-pulse-verified.png) — Healthy dual-WAN telemetry (`Primary WAN Verified`, 3/3 TLS probes, Starlink standby).
 4. [`docs/screenshots/iphone-6.9-04-outage-timeline.png`](screenshots/iphone-6.9-04-outage-timeline.png) — Forensic incident ledger (`outages.jsonl`) with carrier-UP / DNS-green / plug-cycled proof tags.
 
+### iPad 13" Display (`2064 × 2752`)
+1. [`docs/screenshots/ipad-13-01-silent-freeze.png`](screenshots/ipad-13-01-silent-freeze.png) — Confirmed silent bridge freeze on iPad Pro 13-inch.
+2. [`docs/screenshots/ipad-13-02-isp-dossier.png`](screenshots/ipad-13-02-isp-dossier.png) — Side-by-side ISP Dossier summary + rendered A4 PDF preview on iPad Pro 13-inch.
+3. [`docs/screenshots/ipad-13-03-pulse-verified.png`](screenshots/ipad-13-03-pulse-verified.png) — Healthy dual-WAN telemetry on iPad Pro 13-inch.
+4. [`docs/screenshots/ipad-13-04-outage-timeline.png`](screenshots/ipad-13-04-outage-timeline.png) — Forensic incident ledger on iPad Pro 13-inch.
+
 ### macOS Desktop & Menu Bar (`2880 × 1800`, 16:10)
-1. [`docs/screenshots/macos-01-menubar-freeze.png`](screenshots/macos-01-menubar-freeze.png) — Menu bar `FREEZE` indicator + popover two-step guarded power cycle confirmation alongside main console.
-2. [`docs/screenshots/macos-02-isp-dossier.png`](screenshots/macos-02-isp-dossier.png) — Menu bar healthy `15 ms` indicator + A4 ISP Escalation Dossier PDF console view.
+1. [`docs/screenshots/macos-01-menubar-freeze.png`](screenshots/macos-01-menubar-freeze.png) — Authentic macOS `LinkMedicMac.app` telemetry window showing silent bridge freeze detection and dual-WAN verification.
+2. [`docs/screenshots/macos-02-isp-dossier.png`](screenshots/macos-02-isp-dossier.png) — Authentic macOS `LinkMedicMac.app` ISP Dossier view with side-by-side CoreGraphics A4 PDF preview.

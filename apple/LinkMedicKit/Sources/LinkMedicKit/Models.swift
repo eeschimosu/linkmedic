@@ -302,7 +302,7 @@ public struct HardwareProfile: Codable, Sendable, Equatable {
         plugTargetID: "modem-restart",
         plugName: "Modem smart plug",
         dryRun: true,
-        armed: true,
+        armed: false,
         isp: ISPProfile(),
         hysteresis: HysteresisSettings()
     )
@@ -341,30 +341,56 @@ public struct ISPDossierSummary: Sendable, Equatable {
     public let siteName: String
     public let isp: ISPProfile
     public let incidents: [OutageRecord]
+    public let isSimulated: Bool
 
-    public var totalIncidents: Int { incidents.count }
-    public var silentFreezeCount: Int { incidents.filter(\.carrierStayedUp).count }
-    public var autoRecoveredCount: Int { incidents.filter(\.plugCycled).count }
-    public var totalDowntimeSeconds: Int { incidents.reduce(0) { $0 + $1.durationSeconds } }
+    public var verifiedIncidents: [OutageRecord] {
+        incidents.filter { $0.kind != "manual_cycle" && ($0.plugDryRun ?? false) == false }
+    }
+
+    public var totalIncidents: Int { verifiedIncidents.count }
+    public var silentFreezeCount: Int {
+        verifiedIncidents.filter { $0.carrierStayedUp && $0.dnsStayedGreen }.count
+    }
+    public var autoRecoveredCount: Int { verifiedIncidents.filter(\.plugCycled).count }
+    public var totalDowntimeSeconds: Int { verifiedIncidents.reduce(0) { $0 + $1.durationSeconds } }
     public var totalDowntimeMinutes: Double { Double(totalDowntimeSeconds) / 60.0 }
+
+    public var impactedDayCount: Int {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(secondsFromGMT: 0) ?? .gmt
+        let days = Set(verifiedIncidents.map { cal.startOfDay(for: $0.startedAt) })
+        return days.count
+    }
+
     public var estimatedCreditEUR: Double {
-        guard isp.monthlyFeeEUR > 0, !incidents.isEmpty else { return 0 }
-        return (isp.monthlyFeeEUR / 30.0) * Double(incidents.count)
+        guard isp.monthlyFeeEUR > 0, impactedDayCount > 0 else { return 0 }
+        return (isp.monthlyFeeEUR / 30.0) * Double(impactedDayCount)
     }
 
     public var executiveSummary: String {
         let mode = isp.bridgeMode ? "bridge mode (ruling out customer LAN/NAT routing)" : "router mode"
+        if totalIncidents == 0 {
+            return "No verified ISP outage incidents are recorded for \(isp.provider) (\(isp.modemModel)). Manual test cycles and dry-run rehearsals are excluded."
+        }
+        let prefix = isSimulated ? "[SIMULATED SAMPLE] " : ""
         return String(
-            format: "%d verified TCP/TLS egress freezes totaling %.1f minutes on %@ modem %@ (MAC %@) in %@. In %d/%d incidents, physical Ethernet carrier (%@) and DNS probes remained UP while all new TCP/HTTPS flows black-holed, proving an upstream modem forwarding-plane freeze.",
-            totalIncidents, totalDowntimeMinutes, isp.provider, isp.modemModel, isp.modemMAC, mode,
+            format: "%@%d verified TCP/TLS egress outage(s) totaling %.1f minutes across %d day(s) on %@ modem %@ (MAC %@) in %@. In %d/%d incidents, both physical Ethernet carrier (%@) and DNS probes remained UP while new TCP/HTTPS flows black-holed.",
+            prefix, totalIncidents, totalDowntimeMinutes, impactedDayCount, isp.provider, isp.modemModel, isp.modemMAC, mode,
             silentFreezeCount, totalIncidents, isp.primaryIface
         )
     }
 
-    public init(generatedAt: Date = Date(), siteName: String, isp: ISPProfile, incidents: [OutageRecord]) {
+    public init(
+        generatedAt: Date = Date(),
+        siteName: String,
+        isp: ISPProfile,
+        incidents: [OutageRecord],
+        isSimulated: Bool = false
+    ) {
         self.generatedAt = generatedAt
         self.siteName = siteName
         self.isp = isp
         self.incidents = incidents
+        self.isSimulated = isSimulated
     }
 }

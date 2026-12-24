@@ -17,7 +17,7 @@ const SAMPLES: Sample[] = [
       {
         id: "OUT-SIM-004",
         utc: "2026-12-20 11:14",
-        seconds: 332,
+        seconds: 212,
         router: "Healthy, DNS 15 ms",
         measured: "0 of 3 connections. Restarted through the plug.",
       },
@@ -52,7 +52,7 @@ const SAMPLES: Sample[] = [
       {
         id: "OUT-SIM-103",
         utc: "2026-12-18 09:22",
-        seconds: 332,
+        seconds: 212,
         router: "Healthy, DNS 12 ms",
         measured: "0 of 3 connections. Restarted through the plug.",
       },
@@ -78,12 +78,26 @@ const duration = (s: number) => `${Math.floor(s / 60)}m ${String(s % 60).padStar
 
 export default function DossierPreview() {
   const [index, setIndex] = useState(0);
-  const [fee, setFee] = useState("60");
+  const [fee, setFee] = useState("68.50");
+  const [clampedNote, setClampedNote] = useState(false);
   const sample = SAMPLES[index];
   const incidents = sample.rows.length;
   const minutes = (sample.rows.reduce((sum, r) => sum + r.seconds, 0) / 60).toFixed(1);
-  const monthly = Math.min(1000, Math.max(0, Number(fee) || 0));
+  const rawNum = Number(fee) || 0;
+  const monthly = Math.min(1000, Math.max(0, rawNum));
   const credit = ((monthly / 30) * incidents).toFixed(2);
+
+  const handleBlur = () => {
+    if (rawNum > 1000) {
+      setFee("1000");
+      setClampedNote(true);
+    } else if (rawNum < 0) {
+      setFee("0");
+      setClampedNote(false);
+    } else {
+      setClampedNote(false);
+    }
+  };
 
   const text = [
     `Outage report (simulated sample)`,
@@ -146,50 +160,75 @@ export default function DossierPreview() {
                   inputMode="decimal"
                   min={0}
                   max={1000}
+                  step="0.50"
                   value={fee}
-                  onChange={(e) => setFee(e.target.value)}
-                  className="num w-[5.5rem] h-10 px-2.5 rounded-[6px] border border-edge bg-surface text-ink font-semibold"
+                  onChange={(e) => {
+                    setFee(e.target.value);
+                    setClampedNote(Number(e.target.value) > 1000);
+                  }}
+                  onBlur={handleBlur}
+                  className="num w-[5.8rem] h-10 px-2.5 rounded-[6px] border border-edge bg-surface text-ink font-semibold"
                 />
               </span>
+              {clampedNote && <span className="block text-[13px] text-backup mt-1">Max 1000</span>}
             </label>
           </div>
         </div>
 
-        <div className="hidden md:grid grid-cols-[8.5rem_10rem_6.5rem_1fr_1.5fr] gap-x-5 px-8 py-3 border-b border-line text-[15px] text-ink-2">
-          <span>Incident</span>
-          <span>Start, UTC</span>
-          <span>Duration</span>
-          <span>Router claimed</span>
-          <span>LinkMedic measured</span>
-        </div>
-        <ul className="list-none m-0 p-0">
-          {sample.rows.map((r, i) => (
-            <li
-              key={r.id}
-              className={`grid grid-cols-2 md:grid-cols-[8.5rem_10rem_6.5rem_1fr_1.5fr] gap-x-5 gap-y-1 px-5 sm:px-8 py-3.5 text-[16px] ${i ? "border-t border-line" : ""}`}
-            >
-              <span className="num font-semibold">{r.id}</span>
-              <span className="num text-ink-2 row-start-2 md:row-start-auto col-span-2 md:col-span-1">
-                {r.utc}
-              </span>
-              <span className="num font-semibold text-freeze text-right md:text-left">
-                {duration(r.seconds)}
-              </span>
-              <span className="col-span-2 md:col-span-1">
-                <span className="md:hidden text-ink-2">Router: </span>
-                {r.router}
-              </span>
-              <span className="col-span-2 md:col-span-1">
-                <span className="md:hidden text-ink-2">LinkMedic: </span>
-                {r.measured}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <table className="w-full border-collapse text-[16px]">
+          <thead className="hidden md:table-header-group border-b border-line text-[15px] text-ink-2">
+            <tr>
+              <th scope="col" className="text-left font-normal pl-8 pr-4 py-3 whitespace-nowrap">
+                Incident
+              </th>
+              <th scope="col" className="text-left font-normal px-4 py-3 whitespace-nowrap">
+                Start, UTC
+              </th>
+              <th scope="col" className="text-left font-normal px-4 py-3 whitespace-nowrap">
+                Duration
+              </th>
+              <th scope="col" className="text-left font-normal px-4 py-3">
+                Router claimed
+              </th>
+              <th scope="col" className="text-left font-normal pl-4 pr-8 py-3">
+                LinkMedic measured
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {sample.rows.map((r, i) => (
+              <tr
+                key={r.id}
+                className={`block md:table-row px-5 sm:px-8 md:px-0 py-3.5 md:py-0 ${i ? "border-t border-line" : ""}`}
+              >
+                <td className="inline-block md:table-cell md:pl-8 md:pr-4 md:py-3.5 num font-semibold align-top whitespace-nowrap">
+                  {r.id}
+                </td>
+                <td className="inline-block md:table-cell float-right md:float-none md:hidden num font-semibold text-freeze">
+                  {duration(r.seconds)}
+                </td>
+                <td className="block md:table-cell md:px-4 md:py-3.5 num text-ink-2 align-top whitespace-nowrap">
+                  {r.utc}
+                </td>
+                <td className="hidden md:table-cell md:px-4 md:py-3.5 num font-semibold text-freeze align-top whitespace-nowrap">
+                  {duration(r.seconds)}
+                </td>
+                <td className="block md:table-cell md:px-4 md:py-3.5 align-top mt-1 md:mt-0">
+                  <span className="md:hidden text-ink-2">Router: </span>
+                  {r.router}
+                </td>
+                <td className="block md:table-cell md:pl-4 md:pr-8 md:py-3.5 align-top mt-0.5 md:mt-0">
+                  <span className="md:hidden text-ink-2">LinkMedic: </span>
+                  {r.measured}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
 
         <div className="px-5 sm:px-8 py-4 border-t border-line flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <span className="text-[15px] text-ink-2 max-w-[60ch]">
-            One day of your fee per freeze. Your contract decides what you are owed.
+            One day of your fee per distinct affected day. Your contract decides what you are owed.
           </span>
           <CopyButton text={text} label="Copy as text" />
         </div>

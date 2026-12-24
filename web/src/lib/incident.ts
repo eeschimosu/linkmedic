@@ -8,6 +8,7 @@ export const CUT_AT = 180;
 export const FAILOVER_AT = 182;
 export const POWER_BACK_AT = 210;
 export const HEALED_AT = 392;
+export const MANUAL_UNPLUG_AT = 2520;
 export const MANUAL_FIX_AT = 2580;
 
 export const DURATION: Record<Mode, number> = { linkmedic: 480, router: 2700 };
@@ -47,35 +48,42 @@ export interface Reading {
 
 export function readingsAt(mode: Mode, t: number): Reading[] {
   const lm = mode === "linkmedic";
-  const frozen = t >= FREEZE_AT && t < (lm ? CUT_AT : MANUAL_FIX_AT);
+  const manualUnplugged = !lm && t >= MANUAL_UNPLUG_AT && t < MANUAL_FIX_AT;
+  const frozen = t >= FREEZE_AT && t < (lm ? CUT_AT : MANUAL_UNPLUG_AT);
   const cut = lm && t >= CUT_AT && t < POWER_BACK_AT;
   const switching = lm && t >= CUT_AT && t < FAILOVER_AT;
   const backup = lm && t >= FAILOVER_AT && t < HEALED_AT;
-  const failedChecks = Math.floor(t / 60);
+  const failedChecks = Math.min(3, Math.floor(t / 60));
 
   let connections = "3 of 3 work";
-  if (frozen)
-    connections = lm && failedChecks > 0 ? `0 of 3, check ${failedChecks}` : "0 of 3 work";
+  if (frozen) {
+    connections = lm && failedChecks > 0 ? `0 of 3 (check ${failedChecks}/3)` : "0 of 3 work";
+  }
+  if (manualUnplugged) connections = "0 of 3 (unplugged)";
   if (switching) connections = "Switching";
 
   let route = "Main line";
-  if (frozen) route = "Nowhere";
+  if (frozen || manualUnplugged) route = "Nowhere";
   if (switching) route = "Switching";
   if (backup) route = "Starlink";
 
   let plug = "On, 13.7 W";
   if (cut) plug = "Off for 30 s";
+  else if (manualUnplugged) plug = "Unplugged";
   else if (backup) plug = "On, modem booting";
 
-  const traffic: Signal = frozen || switching ? "freeze" : backup ? "backup" : "ok";
+  const traffic: Signal =
+    frozen || switching || manualUnplugged ? "freeze" : backup ? "backup" : "ok";
+  const routerDown = switching || backup || manualUnplugged;
+
   return [
     {
       label: "Router says",
-      value: switching || backup ? "Main line down" : "Healthy",
-      signal: switching || backup ? "off" : "ok",
+      value: routerDown ? "Main line down" : "Healthy",
+      signal: routerDown ? "off" : "ok",
     },
     { label: "New connections", value: connections, signal: traffic },
     { label: "Traffic goes via", value: route, signal: traffic },
-    { label: "Modem plug", value: plug, signal: cut ? "backup" : "off" },
+    { label: "Modem plug", value: plug, signal: cut || manualUnplugged ? "backup" : "off" },
   ];
 }

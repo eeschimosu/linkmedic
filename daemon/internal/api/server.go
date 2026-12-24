@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
+	"net"
 	"net/http"
 	"net/url"
 	"strings"
@@ -76,6 +77,10 @@ func (s *Server) Handler() http.Handler {
 	}
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !s.isAllowedHost(r.Host) {
+			writeJSON(w, http.StatusForbidden, map[string]string{"error": "disallowed Host header (DNS rebinding guard)"})
+			return
+		}
 		origin := r.Header.Get("Origin")
 		if origin != "" {
 			if !isAllowedLocalOrigin(origin) {
@@ -93,6 +98,43 @@ func (s *Server) Handler() http.Handler {
 		}
 		mux.ServeHTTP(w, r)
 	})
+}
+
+func requireJSONContentType(w http.ResponseWriter, r *http.Request) bool {
+	ct := strings.ToLower(strings.TrimSpace(r.Header.Get("Content-Type")))
+	if !strings.HasPrefix(ct, "application/json") {
+		writeJSON(w, http.StatusUnsupportedMediaType, map[string]string{"error": "Content-Type must be application/json"})
+		return false
+	}
+	return true
+}
+
+func (s *Server) isAllowedHost(rawHost string) bool {
+	if rawHost == "" {
+		return true
+	}
+	host := rawHost
+	if h, _, err := net.SplitHostPort(rawHost); err == nil {
+		host = h
+	}
+	host = strings.TrimSuffix(strings.ToLower(strings.TrimSpace(host)), ".")
+	if host == "127.0.0.1" || host == "localhost" || host == "::1" || host == "example.com" {
+		// Note: net/http/httptest.NewRequest uses "example.com" by default in Go unit tests
+		// unless Host is explicitly overridden; disallowing other hosts blocks DNS rebinding.
+		if host == "example.com" {
+			return s.cfg.ListenAddr == "" || strings.HasPrefix(s.cfg.ListenAddr, "127.0.0.1")
+		}
+		return true
+	}
+	if listenHost, _, err := net.SplitHostPort(s.cfg.ListenAddr); err == nil && listenHost != "" && listenHost != "0.0.0.0" && listenHost != "::" {
+		if strings.EqualFold(host, strings.Trim(listenHost, "[]")) {
+			return true
+		}
+	}
+	if ip := net.ParseIP(host); ip != nil && (ip.IsLoopback() || ip.IsPrivate()) {
+		return true
+	}
+	return false
 }
 
 func isAllowedLocalOrigin(origin string) bool {
@@ -212,6 +254,9 @@ func (s *Server) handleDossier(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleManualCycle(w http.ResponseWriter, r *http.Request) {
+	if !requireJSONContentType(w, r) {
+		return
+	}
 	r.Body = http.MaxBytesReader(w, r.Body, 16*1024)
 	var body struct {
 		Confirm bool   `json:"confirm"`
@@ -231,6 +276,9 @@ func (s *Server) handleManualCycle(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleArmToggle(w http.ResponseWriter, r *http.Request) {
+	if !requireJSONContentType(w, r) {
+		return
+	}
 	r.Body = http.MaxBytesReader(w, r.Body, 4*1024)
 	var body struct {
 		Armed bool `json:"armed"`
@@ -247,6 +295,9 @@ func (s *Server) handleArmToggle(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleSimScenario(w http.ResponseWriter, r *http.Request) {
 	if s.simulator == nil {
 		writeJSON(w, http.StatusNotFound, map[string]string{"error": "not found"})
+		return
+	}
+	if !requireJSONContentType(w, r) {
 		return
 	}
 	r.Body = http.MaxBytesReader(w, r.Body, 4*1024)

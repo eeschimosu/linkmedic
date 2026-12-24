@@ -150,3 +150,70 @@ test("SITE_URL env dynamically drives robots.txt, sitemap.xml, llms.txt, OpenAPI
   const disc = (await mcpDisc.json()) as { transport: { endpoint: string } };
   assert.equal(disc.transport.endpoint, "https://linkmedic.app/mcp");
 });
+
+test("Worker guards against null bodies, bad hysteresis types, URL host aliases, MCP batches & notifications", async () => {
+  resetRateLimiterForTests();
+
+  // null JSON body on /api/v1/simulate -> 400 (never throws TypeError)
+  const nullRes = await handleRequest(
+    new Request("https://linkmedic.iglustar.io/api/v1/simulate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "CF-Connecting-IP": "198.51.100.88" },
+      body: "null",
+    }),
+  );
+  assert.equal(nullRes.status, 400);
+
+  // String "5" for cycle_cooldown_mins & URL-form plug_host matching gateway_host -> valid: false
+  const valRes = await handleRequest(
+    new Request("https://linkmedic.iglustar.io/mcp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "CF-Connecting-IP": "198.51.100.88" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 10,
+        method: "tools/call",
+        params: {
+          name: "validate_watchdog_hysteresis",
+          arguments: {
+            cycle_cooldown_mins: "5",
+            gateway_host: "192.0.2.1",
+            plug_host: "http://192.0.2.1:80/",
+          },
+        },
+      }),
+    }),
+  );
+  assert.equal(valRes.status, 200);
+  const valBody = (await valRes.json()) as {
+    result: { structuredContent: { valid: boolean; violations: string[] } };
+  };
+  assert.equal(valBody.result.structuredContent.valid, false);
+  assert.ok(valBody.result.structuredContent.violations.length >= 2);
+
+  // JSON-RPC batch support (ping + notification)
+  const batchRes = await handleRequest(
+    new Request("https://linkmedic.iglustar.io/mcp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "CF-Connecting-IP": "198.51.100.88" },
+      body: JSON.stringify([
+        { jsonrpc: "2.0", id: "b1", method: "ping" },
+        { jsonrpc: "2.0", method: "notifications/initialized" },
+      ]),
+    }),
+  );
+  assert.equal(batchRes.status, 200);
+  const batchBody = (await batchRes.json()) as Array<{ id: string }>;
+  assert.equal(batchBody.length, 1);
+  assert.equal(batchBody[0].id, "b1");
+
+  // Invalid object id -> 400
+  const badIdRes = await handleRequest(
+    new Request("https://linkmedic.iglustar.io/mcp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "CF-Connecting-IP": "198.51.100.88" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: { bad: true }, method: "ping" }),
+    }),
+  );
+  assert.equal(badIdRes.status, 400);
+});

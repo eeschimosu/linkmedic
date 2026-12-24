@@ -22,6 +22,7 @@ export interface Env {
 
 const RATE_WINDOW_MS = 60_000;
 const RATE_MAX_REQUESTS = 60;
+const MAX_RATE_BUCKETS = 2000;
 const rateBuckets = new Map<string, { count: number; resetAt: number }>();
 
 const BASE_SECURITY_HEADERS: Record<string, string> = {
@@ -79,9 +80,15 @@ function checkRateLimit(
   const bucket = rateBuckets.get(ip);
 
   if (!bucket || now >= bucket.resetAt) {
-    if (rateBuckets.size > 1000) {
+    if (rateBuckets.size >= MAX_RATE_BUCKETS) {
       for (const [key, entry] of rateBuckets) {
         if (now >= entry.resetAt) rateBuckets.delete(key);
+      }
+      // Hard bound even under flood within a single window.
+      while (rateBuckets.size >= MAX_RATE_BUCKETS) {
+        const oldestKey = rateBuckets.keys().next().value;
+        if (oldestKey === undefined) break;
+        rateBuckets.delete(oldestKey);
       }
     }
     rateBuckets.set(ip, { count: 1, resetAt: now + RATE_WINDOW_MS });
@@ -95,30 +102,160 @@ function checkRateLimit(
   return { allowed: true, retryAfterS: 0 };
 }
 
+type RpcId = string | number | null;
+
 interface JsonRpcRequest {
   jsonrpc?: unknown;
-  id?: string | number | null;
+  id?: unknown;
   method?: unknown;
   params?: Record<string, unknown>;
 }
 
-function rpcSuccess(id: string | number | null, result: unknown): Response {
-  return jsonResponse({ jsonrpc: "2.0", id, result }, 200, {
-    "Access-Control-Allow-Origin": "*",
-    "MCP-Protocol-Version": "2025-03-26",
-  });
+const MCP_HEADERS: Record<string, string> = {
+  "Access-Control-Allow-Origin": "*",
+  "MCP-Protocol-Version": "2025-03-26",
+};
+
+function isValidRpcId(val: unknown): val is RpcId {
+  return (
+    val === null || typeof val === "string" || (typeof val === "number" && Number.isFinite(val))
+  );
 }
 
-function rpcError(
-  id: string | number | null,
-  code: number,
-  message: string,
-  httpStatus = 200,
-): Response {
-  return jsonResponse({ jsonrpc: "2.0", id, error: { code, message } }, httpStatus, {
-    "Access-Control-Allow-Origin": "*",
-    "MCP-Protocol-Version": "2025-03-26",
-  });
+function isPlainObject(val: unknown): val is Record<string, unknown> {
+  return val !== null && typeof val === "object" && !Array.isArray(val);
+}
+
+function evaluateRpcItem(raw: unknown): {
+  payload: Record<string, unknown> | null;
+  httpStatus: number;
+} {
+  if (!isPlainObject(raw)) {
+    return {
+      payload: {
+        jsonrpc: "2.0",
+        id: null,
+        error: { code: -32600, message: "Invalid Request: expected JSON-RPC 2.0 object" },
+      },
+      httpStatus: 400,
+    };
+  }
+  const body = raw as JsonRpcRequest;
+  const hasId = Object.prototype.hasOwnProperty.call(body, "id") && body.id !== undefined;
+  if (hasId && !isValidRpcId(body.id)) {
+    return {
+      payload: {
+        jsonrpc: "2.0",
+        id: null,
+        error: { code: -32600, message: "Invalid Request: id must be string, number, or null" },
+      },
+      httpStatus: 400,
+    };
+  }
+  const id: RpcId = hasId ? (body.id as RpcId) : null;
+
+  if (body.jsonrpc !== "2.0" || typeof body.method !== "string") {
+    return {
+      payload: {
+        jsonrpc: "2.0",
+        id,
+        error: {
+          code: -32600,
+          message: "Invalid Request: expected JSON-RPC 2.0 object with string method",
+        },
+      },
+      httpStatus: 400,
+    };
+  }
+
+  // JSON-RPC 2.0 Notification (no `id` member): accept without a response payload.
+  if (!hasId) {
+    return { payload: null, httpStatus: 202 };
+  }
+
+  switch (body.method) {
+    case "initialize":
+      return {
+        httpStatus: 200,
+        payload: {
+          jsonrpc: "2.0",
+          id,
+          result: {
+            protocolVersion: "2025-03-26",
+            capabilities: { tools: { listChanged: false } },
+            serverInfo: { name: "linkmedic-mcp", version: "0.2.0" },
+            instructions:
+              "Read-only LinkMedic failover simulation, hysteresis validation, and ISP escalation dossier tools. Zero real hardware mutations.",
+          },
+        },
+      };
+
+    case "ping":
+      return { httpStatus: 200, payload: { jsonrpc: "2.0", id, result: {} } };
+
+    case "tools/list":
+      return { httpStatus: 200, payload: { jsonrpc: "2.0", id, result: { tools: MCP_TOOLS } } };
+
+    case "tools/call": {
+      const params = body.params;
+      if (!isPlainObject(params) || typeof params.name !== "string") {
+        return {
+          httpStatus: 200,
+          payload: {
+            jsonrpc: "2.0",
+            id,
+            error: { code: -32602, message: "Invalid params: tools/call requires params.name" },
+          },
+        };
+      }
+      const toolArgs = isPlainObject(params.arguments) ? params.arguments : {};
+
+      let resultData: unknown;
+      switch (params.name) {
+        case "simulate_wan_outage":
+          resultData = simulateWanOutage(toolArgs);
+          break;
+        case "generate_isp_escalation_dossier":
+          resultData = generateIspEscalationDossier(toolArgs);
+          break;
+        case "validate_watchdog_hysteresis":
+          resultData = validateWatchdogHysteresis(toolArgs);
+          break;
+        default:
+          return {
+            httpStatus: 200,
+            payload: {
+              jsonrpc: "2.0",
+              id,
+              error: { code: -32602, message: `Unknown tool: ${params.name}` },
+            },
+          };
+      }
+
+      return {
+        httpStatus: 200,
+        payload: {
+          jsonrpc: "2.0",
+          id,
+          result: {
+            content: [{ type: "text", text: JSON.stringify(resultData, null, 2) }],
+            structuredContent: resultData,
+            isError: false,
+          },
+        },
+      };
+    }
+
+    default:
+      return {
+        httpStatus: 200,
+        payload: {
+          jsonrpc: "2.0",
+          id,
+          error: { code: -32601, message: `Method not found: ${body.method}` },
+        },
+      };
+  }
 }
 
 async function handleMcp(request: Request, siteUrl: string): Promise<Response> {
@@ -147,103 +284,80 @@ async function handleMcp(request: Request, siteUrl: string): Promise<Response> {
 
   const rl = checkRateLimit(request);
   if (!rl.allowed) {
-    return rpcError(null, -32000, "Rate limit exceeded. Try again shortly.", 429);
+    return jsonResponse(
+      {
+        jsonrpc: "2.0",
+        id: null,
+        error: { code: -32000, message: "Rate limit exceeded. Try again shortly." },
+      },
+      429,
+      { ...MCP_HEADERS, "Retry-After": String(rl.retryAfterS) },
+    );
+  }
+
+  const contentLength = Number(request.headers.get("Content-Length") || "0");
+  if (Number.isFinite(contentLength) && contentLength > 32 * 1024) {
+    return jsonResponse(
+      { jsonrpc: "2.0", id: null, error: { code: -32600, message: "Request payload too large" } },
+      413,
+      MCP_HEADERS,
+    );
   }
 
   const rawText = await request.text();
   if (rawText.length > 32 * 1024) {
-    return rpcError(null, -32600, "Request payload too large", 413);
-  }
-
-  let body: JsonRpcRequest;
-  try {
-    body = JSON.parse(rawText) as JsonRpcRequest;
-  } catch {
-    return rpcError(null, -32700, "Parse error: invalid JSON", 400);
-  }
-
-  if (
-    !body ||
-    typeof body !== "object" ||
-    body.jsonrpc !== "2.0" ||
-    typeof body.method !== "string"
-  ) {
-    return rpcError(
-      body?.id ?? null,
-      -32600,
-      "Invalid Request: expected JSON-RPC 2.0 object with string method",
-      400,
+    return jsonResponse(
+      { jsonrpc: "2.0", id: null, error: { code: -32600, message: "Request payload too large" } },
+      413,
+      MCP_HEADERS,
     );
   }
 
-  const id = body.id !== undefined ? body.id : null;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawText);
+  } catch {
+    return jsonResponse(
+      { jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error: invalid JSON" } },
+      400,
+      MCP_HEADERS,
+    );
+  }
 
-  switch (body.method) {
-    case "initialize":
-      return rpcSuccess(id, {
-        protocolVersion: "2025-03-26",
-        capabilities: {
-          tools: { listChanged: false },
+  if (Array.isArray(parsed)) {
+    if (parsed.length === 0 || parsed.length > 20) {
+      return jsonResponse(
+        {
+          jsonrpc: "2.0",
+          id: null,
+          error: { code: -32600, message: "Invalid Request: batch must contain 1..20 entries" },
         },
-        serverInfo: {
-          name: "linkmedic-mcp",
-          version: "0.2.0",
-        },
-        instructions:
-          "Read-only LinkMedic failover simulation, hysteresis validation, and ISP escalation dossier tools. Zero real hardware mutations.",
-      });
-
-    case "notifications/initialized":
+        400,
+        MCP_HEADERS,
+      );
+    }
+    const replies: Record<string, unknown>[] = [];
+    for (const item of parsed) {
+      const res = evaluateRpcItem(item);
+      if (res.payload !== null) replies.push(res.payload);
+    }
+    if (replies.length === 0) {
       return new Response(null, {
         status: 202,
-        headers: {
-          "Access-Control-Allow-Origin": "*",
-          "MCP-Protocol-Version": "2025-03-26",
-          ...BASE_SECURITY_HEADERS,
-        },
-      });
-
-    case "ping":
-      return rpcSuccess(id, {});
-
-    case "tools/list":
-      return rpcSuccess(id, { tools: MCP_TOOLS });
-
-    case "tools/call": {
-      const params = body.params;
-      if (!params || typeof params.name !== "string") {
-        return rpcError(id, -32602, "Invalid params: tools/call requires params.name");
-      }
-      const toolArgs =
-        params.arguments && typeof params.arguments === "object"
-          ? (params.arguments as Record<string, unknown>)
-          : {};
-
-      let resultData: unknown;
-      switch (params.name) {
-        case "simulate_wan_outage":
-          resultData = simulateWanOutage(toolArgs);
-          break;
-        case "generate_isp_escalation_dossier":
-          resultData = generateIspEscalationDossier(toolArgs);
-          break;
-        case "validate_watchdog_hysteresis":
-          resultData = validateWatchdogHysteresis(toolArgs);
-          break;
-        default:
-          return rpcError(id, -32602, `Unknown tool: ${params.name}`);
-      }
-
-      return rpcSuccess(id, {
-        content: [{ type: "text", text: JSON.stringify(resultData, null, 2) }],
-        structuredContent: resultData,
-        isError: false,
+        headers: { ...MCP_HEADERS, ...BASE_SECURITY_HEADERS },
       });
     }
-
-    default:
-      return rpcError(id, -32601, `Method not found: ${body.method}`);
+    return jsonResponse(replies, 200, MCP_HEADERS);
   }
+
+  const single = evaluateRpcItem(parsed);
+  if (single.payload === null) {
+    return new Response(null, {
+      status: 202,
+      headers: { ...MCP_HEADERS, ...BASE_SECURITY_HEADERS },
+    });
+  }
+  return jsonResponse(single.payload, single.httpStatus, MCP_HEADERS);
 }
 
 async function handleSimulateApi(request: Request): Promise<Response> {
@@ -269,6 +383,10 @@ async function handleSimulateApi(request: Request): Promise<Response> {
       "Retry-After": String(rl.retryAfterS),
     });
   }
+  const contentLength = Number(request.headers.get("Content-Length") || "0");
+  if (Number.isFinite(contentLength) && contentLength > 8 * 1024) {
+    return jsonResponse({ error: "Payload too large" }, 413);
+  }
   const raw = await request.text();
   if (raw.length > 8 * 1024) {
     return jsonResponse({ error: "Payload too large" }, 413);
@@ -276,7 +394,11 @@ async function handleSimulateApi(request: Request): Promise<Response> {
   let parsed: Record<string, unknown> = {};
   if (raw.trim().length > 0) {
     try {
-      parsed = JSON.parse(raw) as Record<string, unknown>;
+      const decoded: unknown = JSON.parse(raw);
+      if (!isPlainObject(decoded)) {
+        return jsonResponse({ error: "Request body must be a JSON object" }, 400);
+      }
+      parsed = decoded;
     } catch {
       return jsonResponse({ error: "Invalid JSON body" }, 400);
     }

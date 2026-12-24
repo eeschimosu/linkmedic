@@ -112,13 +112,20 @@ export const COPY = {
         status: "Free",
         href: REPO_IS_PUBLIC ? `${GITHUB_REPO_URL}/tree/main/daemon` : "",
         cta: "Get the source",
+        secondaryHref: "",
+        secondaryCta: "",
       },
       {
         name: "iPhone app",
         detail: "Live status, outage log and the PDF for your provider. iOS 18 or later.",
         status: "Free in beta",
-        href: TESTFLIGHT_URL,
-        cta: "Join TestFlight",
+        href: TESTFLIGHT_URL || (REPO_IS_PUBLIC ? `${GITHUB_REPO_URL}/tree/main/apple` : ""),
+        cta: TESTFLIGHT_URL ? "Join TestFlight" : "Build from source",
+        secondaryHref:
+          !TESTFLIGHT_URL && REPO_IS_PUBLIC
+            ? `${GITHUB_REPO_URL}/issues/new?template=beta_access.yml`
+            : "",
+        secondaryCta: "Ask for an invitation",
       },
       {
         name: "Mac menu bar app",
@@ -126,6 +133,8 @@ export const COPY = {
         status: "Free in beta",
         href: REPO_IS_PUBLIC ? `${GITHUB_REPO_URL}/tree/main/apple` : "",
         cta: "Get the source",
+        secondaryHref: "",
+        secondaryCta: "",
       },
     ],
   },

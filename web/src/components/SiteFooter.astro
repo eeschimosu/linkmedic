@@ -1,0 +1,34 @@
+---
+import { GITHUB_REPO_URL, REPO_IS_PUBLIC } from "../config/site";
+---
+
+<footer class="border-t border-line">
+  <div class="wrap py-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 text-[15px] text-ink-2">
+    <span>LinkMedic runs on your own network. No cloud account.</span>
+    <span class="flex flex-wrap gap-x-6 gap-y-2">
+      <a href="/" class="text-ink-2 hover:text-ink">
+        Home
+      </a>
+      <a href="/privacy/" class="text-ink-2 hover:text-ink">
+        Privacy
+      </a>
+      {REPO_IS_PUBLIC && (
+        <a href={GITHUB_REPO_URL} class="text-ink-2 hover:text-ink">
+          GitHub
+        </a>
+      )}
+      <a href="/openapi.json" class="text-ink-2 hover:text-ink">
+        OpenAPI
+      </a>
+      <a href="/llms.txt" class="text-ink-2 hover:text-ink">
+        llms.txt
+      </a>
+      <a href="/.well-known/mcp.json" class="text-ink-2 hover:text-ink">
+        MCP
+      </a>
+      <a href="/incident-sample.json" class="text-ink-2 hover:text-ink">
+        Sample incident
+      </a>
+    </span>
+  </div>
+</footer>

@@ -200,6 +200,12 @@ export function buildOpenApiDoc(siteUrl = DEFAULT_SITE_URL) {
     },
     paths: {
       "/api/v1/simulate": {
+        servers: [
+          {
+            url: base,
+            description: "Public read-only edge failover simulator",
+          },
+        ],
         post: {
           operationId: "simulateWanOutage",
           summary:
@@ -222,6 +228,12 @@ export function buildOpenApiDoc(siteUrl = DEFAULT_SITE_URL) {
         },
       },
       "/mcp": {
+        servers: [
+          {
+            url: base,
+            description: "Public read-only Streamable HTTP MCP endpoint",
+          },
+        ],
         post: {
           operationId: "mcpJsonRpc",
           summary:
@@ -260,13 +272,27 @@ export function buildOpenApiDoc(siteUrl = DEFAULT_SITE_URL) {
         },
       },
       "/healthz": {
+        servers: [{ url: "http://127.0.0.1:8742", description: "Local linkmedicd daemon" }],
         get: {
           operationId: "daemonHealthz",
           summary: "Local daemon liveness probe (`linkmedicd`)",
           responses: { "200": { description: "Daemon healthy" } },
         },
       },
+      "/metrics": {
+        servers: [{ url: "http://127.0.0.1:8742", description: "Local linkmedicd daemon" }],
+        get: {
+          operationId: "daemonPrometheusMetrics",
+          summary: "Prometheus exposition metrics (`linkmedicd`)",
+          security: [{ bearerAuth: [] }],
+          responses: {
+            "200": { description: "Prometheus text/plain exposition format" },
+            "401": { description: "Unauthorized" },
+          },
+        },
+      },
       "/api/v1/status": {
+        servers: [{ url: "http://127.0.0.1:8742", description: "Local linkmedicd daemon" }],
         get: {
           operationId: "daemonGetStatus",
           summary: "Current watchdog FSM state, WAN interfaces, and probe telemetry (`linkmedicd`)",
@@ -283,6 +309,7 @@ export function buildOpenApiDoc(siteUrl = DEFAULT_SITE_URL) {
         },
       },
       "/api/v1/outages": {
+        servers: [{ url: "http://127.0.0.1:8742", description: "Local linkmedicd daemon" }],
         get: {
           operationId: "daemonListOutages",
           summary: "List recorded outage events from outages.jsonl (`linkmedicd`)",
@@ -294,6 +321,7 @@ export function buildOpenApiDoc(siteUrl = DEFAULT_SITE_URL) {
         },
       },
       "/api/v1/dossier": {
+        servers: [{ url: "http://127.0.0.1:8742", description: "Local linkmedicd daemon" }],
         get: {
           operationId: "daemonGetDossier",
           summary: "Build ISP Escalation & Refund Dossier in JSON or Markdown (`linkmedicd`)",
@@ -313,6 +341,7 @@ export function buildOpenApiDoc(siteUrl = DEFAULT_SITE_URL) {
         },
       },
       "/api/v1/cycle": {
+        servers: [{ url: "http://127.0.0.1:8742", description: "Local linkmedicd daemon" }],
         post: {
           operationId: "daemonManualCycle",
           summary:
@@ -336,6 +365,7 @@ export function buildOpenApiDoc(siteUrl = DEFAULT_SITE_URL) {
         },
       },
       "/api/v1/arm": {
+        servers: [{ url: "http://127.0.0.1:8742", description: "Local linkmedicd daemon" }],
         post: {
           operationId: "daemonSetArmed",
           summary: "Arm or disarm automatic silent-freeze smart-plug cycling (`linkmedicd`)",
@@ -353,6 +383,7 @@ export function buildOpenApiDoc(siteUrl = DEFAULT_SITE_URL) {
         },
       },
       "/api/v1/events": {
+        servers: [{ url: "http://127.0.0.1:8742", description: "Local linkmedicd daemon" }],
         get: {
           operationId: "daemonEventsSSE",
           summary: "Server-Sent Events live status stream (`linkmedicd`)",
@@ -391,8 +422,8 @@ export function buildSitemapXml(siteUrl = DEFAULT_SITE_URL): string {
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>${base}/privacy</loc>
-    <lastmod>2026-12-22</lastmod>
+    <loc>${base}/privacy/</loc>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>

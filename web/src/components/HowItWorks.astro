@@ -1,25 +1,29 @@
 ---
-import { COPY } from '../content';
-import WiringDiagram from './WiringDiagram.astro';
+import { COPY } from "../content";
+import WiringDiagram from "./WiringDiagram.astro";
 ---
 
 <section id="how" class="bg-surface border-y border-line" aria-labelledby="how-title">
   <div class="wrap pt-20 sm:pt-28 pb-16 lg:pb-0">
-    <h2 id="how-title" class="section-title m-0">{COPY.how.title}</h2>
+    <h2 id="how-title" class="section-title m-0">
+      {COPY.how.title}
+    </h2>
     <p class="lede mt-4 mb-0">{COPY.how.lede}</p>
 
     <div class="mt-8 lg:mt-0 lg:grid lg:grid-cols-12 lg:gap-14" data-how>
-      <div class="lg:col-span-7 lg:order-2 sticky top-[65px] lg:top-[14svh] z-10 bg-surface lg:h-[76svh] lg:flex lg:items-center border-b border-line lg:border-0 -mx-5 px-5 lg:mx-0 lg:px-0">
+      <div class="how-sticky lg:col-span-7 lg:order-2 lg:sticky lg:top-[14svh] lg:z-10 lg:h-[76svh] lg:flex lg:items-center border-b border-line lg:border-0 -mx-5 px-5 lg:mx-0 lg:px-0">
         <WiringDiagram class="hidden sm:block" />
         <WiringDiagram compact class="sm:hidden" />
       </div>
 
-      <ol class="lg:col-span-5 list-none m-0 p-0 lg:py-[10svh]">
+      <ol class="lg:col-span-5 list-none m-0 p-0 lg:py-[6svh]">
         {COPY.how.steps.map((step, i) => (
-          <li class="py-[7svh] lg:py-0 lg:min-h-[56svh] flex items-center">
-            <div class="step pl-5" data-step data-active={i === 0 ? 'true' : 'false'}>
+          <li class="py-[6svh] lg:py-0 lg:min-h-[44svh] flex items-center">
+            <div class="step pl-5" data-step data-active={i === 0 ? "true" : "false"}>
               <div class="num text-[16px] font-semibold text-ink-2">{step.time}</div>
-              <h3 class="m-0 mt-1 text-[24px] sm:text-[27px] leading-[1.15] tracking-[-0.02em] font-[620]">{step.title}</h3>
+              <h3 class="m-0 mt-1 text-[24px] sm:text-[27px] leading-[1.15] tracking-[-0.02em] font-[620]">
+                {step.title}
+              </h3>
               <p class="m-0 mt-2.5 text-ink-2 max-w-[44ch]">{step.body}</p>
             </div>
           </li>
@@ -30,46 +34,82 @@ import WiringDiagram from './WiringDiagram.astro';
 </section>
 
 <script>
-  type Live = 'ok' | 'dead' | 'backup' | 'off';
+  type Live = "ok" | "dead" | "backup" | "off";
   type Part = { live?: Live; text?: string };
 
   // What every part of the diagram shows at each of the four steps.
   const STATES: Record<string, Part>[] = [
     {
-      'wire-in': { live: 'ok' }, 'wire-main': { live: 'ok' }, 'wire-home': { live: 'ok' }, 'wire-backup': { live: 'off' },
-      'lamp-modem': { live: 'ok' }, 'lamp-plug': { live: 'ok' }, 'lamp-router': { live: 'ok' }, 'lamp-you': { live: 'ok' },
-      'text-modem': { live: 'ok', text: 'Lights green' }, 'text-router': { live: 'ok', text: 'Healthy' },
-      'text-you': { live: 'ok', text: 'Online' }, 'text-plug': { live: 'ok', text: '13.7 W' }, 'text-backup': { live: 'ok', text: 'Standing by' },
+      "wire-in": { live: "ok" },
+      "wire-main": { live: "ok" },
+      "wire-home": { live: "ok" },
+      "wire-backup": { live: "off" },
+      "lamp-modem": { live: "ok" },
+      "lamp-plug": { live: "ok" },
+      "lamp-router": { live: "ok" },
+      "lamp-you": { live: "ok" },
+      "text-modem": { live: "ok", text: "Lights green" },
+      "text-router": { live: "ok", text: "Healthy" },
+      "text-you": { live: "ok", text: "Online" },
+      "text-plug": { live: "ok", text: "13.7 W" },
+      "text-backup": { live: "ok", text: "Standing by" },
     },
     {
-      'wire-in': { live: 'ok' }, 'wire-main': { live: 'dead' }, 'wire-home': { live: 'dead' }, 'wire-backup': { live: 'off' },
-      'lamp-modem': { live: 'ok' }, 'lamp-plug': { live: 'ok' }, 'lamp-router': { live: 'ok' }, 'lamp-you': { live: 'dead' },
-      'text-modem': { live: 'ok', text: 'Lights green' }, 'text-router': { live: 'ok', text: 'Healthy' },
-      'text-you': { live: 'dead', text: 'Offline' }, 'text-plug': { live: 'ok', text: '13.7 W' }, 'text-backup': { live: 'ok', text: 'Standing by' },
+      "wire-in": { live: "ok" },
+      "wire-main": { live: "dead" },
+      "wire-home": { live: "dead" },
+      "wire-backup": { live: "off" },
+      "lamp-modem": { live: "ok" },
+      "lamp-plug": { live: "ok" },
+      "lamp-router": { live: "ok" },
+      "lamp-you": { live: "dead" },
+      "text-modem": { live: "ok", text: "Lights green" },
+      "text-router": { live: "ok", text: "Healthy" },
+      "text-you": { live: "dead", text: "Offline" },
+      "text-plug": { live: "ok", text: "13.7 W" },
+      "text-backup": { live: "ok", text: "Standing by" },
     },
     {
-      'wire-in': { live: 'off' }, 'wire-main': { live: 'off' }, 'wire-home': { live: 'backup' }, 'wire-backup': { live: 'backup' },
-      'lamp-modem': { live: 'off' }, 'lamp-plug': { live: 'off' }, 'lamp-router': { live: 'backup' }, 'lamp-you': { live: 'backup' },
-      'text-modem': { live: 'ok', text: 'No power' }, 'text-router': { live: 'backup', text: 'Switched' },
-      'text-you': { live: 'backup', text: 'Online' }, 'text-plug': { live: 'ok', text: '0.0 W' }, 'text-backup': { live: 'backup', text: 'Carrying traffic' },
+      "wire-in": { live: "off" },
+      "wire-main": { live: "off" },
+      "wire-home": { live: "backup" },
+      "wire-backup": { live: "backup" },
+      "lamp-modem": { live: "off" },
+      "lamp-plug": { live: "off" },
+      "lamp-router": { live: "backup" },
+      "lamp-you": { live: "backup" },
+      "text-modem": { live: "ok", text: "No power" },
+      "text-router": { live: "backup", text: "Switched" },
+      "text-you": { live: "backup", text: "Online" },
+      "text-plug": { live: "ok", text: "0.0 W" },
+      "text-backup": { live: "backup", text: "Carrying traffic" },
     },
     {
-      'wire-in': { live: 'ok' }, 'wire-main': { live: 'ok' }, 'wire-home': { live: 'ok' }, 'wire-backup': { live: 'off' },
-      'lamp-modem': { live: 'ok' }, 'lamp-plug': { live: 'ok' }, 'lamp-router': { live: 'ok' }, 'lamp-you': { live: 'ok' },
-      'text-modem': { live: 'ok', text: 'Working' }, 'text-router': { live: 'ok', text: 'Healthy' },
-      'text-you': { live: 'ok', text: 'Online' }, 'text-plug': { live: 'ok', text: 'Locked' }, 'text-backup': { live: 'ok', text: 'Standing by' },
+      "wire-in": { live: "ok" },
+      "wire-main": { live: "ok" },
+      "wire-home": { live: "ok" },
+      "wire-backup": { live: "off" },
+      "lamp-modem": { live: "ok" },
+      "lamp-plug": { live: "ok" },
+      "lamp-router": { live: "ok" },
+      "lamp-you": { live: "ok" },
+      "text-modem": { live: "ok", text: "Working" },
+      "text-router": { live: "ok", text: "Healthy" },
+      "text-you": { live: "ok", text: "Online" },
+      "text-plug": { live: "ok", text: "Locked" },
+      "text-backup": { live: "ok", text: "Standing by" },
     },
   ];
 
-  const root = document.querySelector<HTMLElement>('[data-how]');
+  const root = document.querySelector<HTMLElement>("[data-how]");
   if (root) {
-    const steps = [...root.querySelectorAll<HTMLElement>('[data-step]')];
-    const diagrams = [...root.querySelectorAll<SVGSVGElement>('[data-wiring]')].map((svg) => ({
+    const steps = [...root.querySelectorAll<HTMLElement>("[data-step]")];
+    const diagrams = [...root.querySelectorAll<SVGSVGElement>("[data-wiring]")].map((svg) => ({
       svg,
       main: svg.querySelector<SVGPathElement>('[data-route="main"]')!,
       backup: svg.querySelector<SVGPathElement>('[data-route="backup"]')!,
-      stop: Number(svg.querySelector<SVGGElement>('[data-packets]')!.dataset.stop),
-      packets: [...svg.querySelectorAll<SVGCircleElement>('.packet')],
+      stop: Number(svg.querySelector<SVGGElement>("[data-packets]")!.dataset.stop),
+      packets: [...svg.querySelectorAll<SVGCircleElement>(".packet")],
     }));
     let state = 0;
 
@@ -83,7 +123,7 @@ import WiringDiagram from './WiringDiagram.astro';
             if (value.text) el.textContent = value.text;
           });
         }
-        packets.forEach((p) => (p.dataset.live = next === 2 ? 'backup' : 'ok'));
+        packets.forEach((p) => (p.dataset.live = next === 2 ? "backup" : "ok"));
       }
       draw(phase);
     };
@@ -97,9 +137,9 @@ import WiringDiagram from './WiringDiagram.astro';
         packets.forEach((packet, i) => {
           const k = (at + i / packets.length) % 1;
           const point = route.getPointAtLength(k * length);
-          packet.setAttribute('cx', point.x.toFixed(1));
-          packet.setAttribute('cy', point.y.toFixed(1));
-          packet.style.visibility = state === 1 && k > stop ? 'hidden' : 'visible';
+          packet.setAttribute("cx", point.x.toFixed(1));
+          packet.setAttribute("cy", point.y.toFixed(1));
+          packet.style.visibility = state === 1 && k > stop ? "hidden" : "visible";
         });
       }
     };
@@ -113,7 +153,7 @@ import WiringDiagram from './WiringDiagram.astro';
       draw(phase);
       frame = requestAnimationFrame(loop);
     };
-    const moves = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const moves = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     new IntersectionObserver(([entry]) => {
       cancelAnimationFrame(frame);
       if (entry.isIntersecting && moves) {
@@ -123,7 +163,7 @@ import WiringDiagram from './WiringDiagram.astro';
     }).observe(root);
 
     const pick = () => {
-      const wide = window.matchMedia('(min-width: 1024px)').matches;
+      const wide = window.matchMedia("(min-width: 1024px)").matches;
       const line = window.innerHeight * (wide ? 0.55 : 0.8);
       let next = 0;
       steps.forEach((el, i) => {
@@ -131,8 +171,8 @@ import WiringDiagram from './WiringDiagram.astro';
       });
       if (next !== state) apply(next);
     };
-    window.addEventListener('scroll', pick, { passive: true });
-    window.addEventListener('resize', pick);
+    window.addEventListener("scroll", pick, { passive: true });
+    window.addEventListener("resize", pick);
     pick();
   }
 </script>

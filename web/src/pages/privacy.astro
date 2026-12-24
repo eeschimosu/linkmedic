@@ -1,93 +1,130 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import { GITHUB_REPO_URL } from '../config/site';
+import SiteFooter from "../components/SiteFooter.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import { GITHUB_REPO_URL } from "../config/site";
+import Layout from "../layouts/Layout.astro";
 ---
 
 <Layout
   title="Privacy Policy — LinkMedic"
   description="LinkMedic is 100% local-first. Zero data collected, zero cloud accounts, zero analytics or tracking SDKs on iOS, macOS, and linkmedicd."
-  canonicalPath="/privacy"
+  canonicalPath="/privacy/"
 >
-  <header class="site-header">
-    <nav class="wrap h-16 flex items-center gap-2" aria-label="Main">
-      <a href="/" class="inline-flex items-center gap-2.5 no-underline text-ink mr-auto">
-        <img src="/favicon.svg" alt="" width="30" height="30" />
-        <span class="text-[20px] font-[650] tracking-[-0.025em]">LinkMedic</span>
-      </a>
-      <button id="theme-toggle" type="button" class="icon-btn" aria-label="Switch to dark theme" title="Switch to dark theme">
-        <svg class="only-light" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linejoin="round" aria-hidden="true">
-          <path d="M16.800 12.200A7.300 7.300 0 0 1 7.800 3.200a7.300 7.300 0 1 0 9 9z"></path>
-        </svg>
-        <svg class="only-dark" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" aria-hidden="true">
-          <circle cx="10" cy="10" r="3.600"></circle>
-          <path d="M10 1.800v1.800M10 16.400v1.800M1.800 10h1.800M16.400 10h1.800M4.200 4.200l1.300 1.300M14.500 14.500l1.300 1.300M15.800 4.200l-1.300 1.300M5.500 14.500l-1.300 1.300"></path>
-        </svg>
-      </button>
-      <a href="/" class="btn btn-primary btn-sm">Back to LinkMedic</a>
-    </nav>
-  </header>
+  <SiteHeader />
 
-  <main class="wrap py-14 sm:py-20 max-w-[760px]">
-    <p class="m-0 text-[14px] font-semibold uppercase tracking-[0.06em] text-ink-2">Effective December 22, 2026</p>
+  <main id="main" tabindex="-1" class="wrap py-14 sm:py-20 max-w-[760px]">
+    <p class="m-0 text-[14px] font-semibold uppercase tracking-[0.06em] text-ink-2">
+      Effective December 24, 2026
+    </p>
     <h1 class="section-title m-0 mt-2">Privacy Policy</h1>
     <p class="lede mt-4 mb-10">
-      LinkMedic is local-first software. The iOS app, macOS app, and open-source <code class="font-mono text-[15px]">linkmedicd</code> watchdog daemon collect zero personal data, require no cloud account, and contain zero analytics, advertising, or crash-reporting SDKs.
+      LinkMedic is local-first software. The iOS app, macOS app, and open-source{" "}
+      <code class="font-mono text-[15px]">linkmedicd</code> watchdog daemon collect zero personal
+      data, require no cloud account, and contain zero analytics, advertising, or crash-reporting
+      SDKs.
     </p>
 
     <div class="panel p-6 sm:p-8 space-y-8 text-[16px] leading-relaxed text-ink">
       <section>
-        <h2 class="m-0 text-[20px] font-semibold">1. Data Not Collected (iOS &amp; macOS Apps)</h2>
+        <h2 class="m-0 text-[20px] leading-snug font-semibold">
+          1. Data Not Collected (iOS &amp; macOS Apps)
+        </h2>
         <p class="mt-2.5 mb-0 text-ink-2">
-          LinkMedic for iOS and macOS does not collect, transmit, sell, or share any personal data, device identifiers, usage diagnostics, or network telemetry with the developer or any third party. Every screen can be inspected completely offline using the built-in Offline Hardware Simulator.
+          LinkMedic for iOS and macOS does not collect, transmit, sell, or share any personal data,
+          device identifiers, usage diagnostics, or network telemetry with the developer or any
+          third party. Every screen can be inspected completely offline using the built-in Offline
+          Hardware Simulator.
         </p>
       </section>
 
       <section>
-        <h2 class="m-0 text-[20px] font-semibold">2. Local Network Communication</h2>
+        <h2 class="m-0 text-[20px] leading-snug font-semibold">2. Local Network Communication</h2>
         <p class="mt-2.5 mb-0 text-ink-2">
-          When you disable the Offline Hardware Simulator and configure your own <code class="font-mono text-[14px]">linkmedicd</code> daemon URL, the app communicates exclusively with that user-specified local LAN, loopback, or Tailnet address. Any API bearer token you enter is sent only to your own daemon endpoint and never leaves your network.
+          When you switch from the Offline Hardware Simulator to live mode (or tap Sync Live Daemon
+          Now) and configure your own <code class="font-mono text-[14px]">linkmedicd</code> daemon
+          URL, the app communicates exclusively with that user-specified local LAN, loopback, or
+          Tailnet address. Any API bearer token you enter is sent only to your own daemon endpoint
+          and never leaves your network.
         </p>
       </section>
 
       <section>
-        <h2 class="m-0 text-[20px] font-semibold">3. On-Device Storage &amp; PDF Dossier Export</h2>
+        <h2 class="m-0 text-[20px] leading-snug font-semibold">
+          3. On-Device Storage &amp; PDF Dossier Export
+        </h2>
         <p class="mt-2.5 mb-0 text-ink-2">
-          LinkMedic stores only your chosen appearance mode (<code class="font-mono text-[14px]">Light</code>, <code class="font-mono text-[14px]">Dark</code>, or <code class="font-mono text-[14px]">System</code>) locally via <code class="font-mono text-[14px]">UserDefaults</code> (<code class="font-mono text-[14px]">CA92.1</code>). ISP Escalation &amp; Refund Dossier PDFs are rendered locally on-device with CoreGraphics and written to a temporary app file solely so you can preview or share them via the system Share sheet.
+          LinkMedic stores your appearance mode (<code class="font-mono text-[14px]">Light</code>,{" "}
+          <code class="font-mono text-[14px]">Dark</code>, or{" "}
+          <code class="font-mono text-[14px]">System</code>) and local hardware/ISP settings
+          on-device via <code class="font-mono text-[14px]">UserDefaults</code> (
+          <code class="font-mono text-[14px]">CA92.1</code>), and stores any optional daemon bearer
+          token in the Apple Keychain (
+          <code class="font-mono text-[14px]">
+            kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+          </code>
+          ). ISP Escalation &amp; Refund Dossier PDFs are rendered locally on-device with
+          CoreGraphics and written to a temporary app file solely so you can preview or share them
+          via the system Share sheet.
         </p>
       </section>
 
       <section>
-        <h2 class="m-0 text-[20px] font-semibold">4. Open-Source Watchdog Daemon (<code class="font-mono text-[18px]">linkmedicd</code>)</h2>
+        <h2 class="m-0 text-[20px] leading-snug font-semibold">
+          4. Open-Source Watchdog Daemon (<code class="font-mono text-[18px]">linkmedicd</code>)
+        </h2>
         <p class="mt-2.5 mb-0 text-ink-2">
-          The Go daemon runs on hardware you control, binds to loopback (<code class="font-mono text-[14px]">127.0.0.1:8742</code>) by default, and writes outage records locally to <code class="font-mono text-[14px]">outages.jsonl</code> and <code class="font-mono text-[14px]">cycles.json</code>. Outbound traffic consists strictly of your configured TCP/TLS reachability probes (default <code class="font-mono text-[14px]">1.1.1.1:443</code>, <code class="font-mono text-[14px]">8.8.8.8:443</code>, <code class="font-mono text-[14px]">9.9.9.9:443</code>) and local LAN requests to your router or smart plug.
+          The Go daemon runs on hardware you control, binds to loopback (
+          <code class="font-mono text-[14px]">127.0.0.1:8742</code>) by default, and writes outage
+          records locally to <code class="font-mono text-[14px]">outages.jsonl</code> and{" "}
+          <code class="font-mono text-[14px]">cycles.json</code>. Outbound traffic consists strictly
+          of your configured TCP/TLS reachability probes (default{" "}
+          <code class="font-mono text-[14px]">1.1.1.1:443</code>,{" "}
+          <code class="font-mono text-[14px]">8.8.8.8:443</code>,{" "}
+          <code class="font-mono text-[14px]">9.9.9.9:443</code>), UDP DNS reachability checks
+          (default <code class="font-mono text-[14px]">1.1.1.1:53</code>,{" "}
+          <code class="font-mono text-[14px]">8.8.8.8:53</code>), and local LAN requests to your
+          router or smart plug.
         </p>
       </section>
 
       <section>
-        <h2 class="m-0 text-[20px] font-semibold">5. Website &amp; Read-Only Simulator (<code class="font-mono text-[18px]">linkmedic.iglustar.io</code>)</h2>
+        <h2 class="m-0 text-[20px] leading-snug font-semibold">
+          5. Website &amp; Read-Only Simulator (
+          <code class="font-mono text-[18px]">linkmedic.iglustar.io</code>)
+        </h2>
         <p class="mt-2.5 mb-0 text-ink-2">
-          This website sets no tracking cookies, loads zero third-party scripts or external font hosts, and stores only your theme choice in <code class="font-mono text-[14px]">localStorage</code> (<code class="font-mono text-[14px]">linkmedic-theme</code>). Requests to the read-only <code class="font-mono text-[14px]">POST /api/v1/simulate</code> and <code class="font-mono text-[14px]">POST /mcp</code> demo endpoints are rate-limited transiently in memory by IP at the Cloudflare edge and are not stored in any database.
+          This website sets no tracking cookies, loads zero third-party scripts or external font
+          hosts, and stores only your theme choice in{" "}
+          <code class="font-mono text-[14px]">localStorage</code> (
+          <code class="font-mono text-[14px]">linkmedic-theme</code>). It is served through
+          Cloudflare Workers, which may attach standard infrastructure network-error reporting
+          headers at the edge. Requests to the read-only{" "}
+          <code class="font-mono text-[14px]">POST /api/v1/simulate</code> and{" "}
+          <code class="font-mono text-[14px]">POST /mcp</code> demo endpoints are rate-limited
+          transiently in memory by IP and are not stored in any database.
         </p>
       </section>
 
       <section>
-        <h2 class="m-0 text-[20px] font-semibold">6. Open Source Verification &amp; Contact</h2>
+        <h2 class="m-0 text-[20px] leading-snug font-semibold">
+          6. Open Source Verification &amp; Contact
+        </h2>
         <p class="mt-2.5 mb-0 text-ink-2">
-          The full source code for the Go daemon, Swift 6 iOS/macOS apps, and website is publicly auditable under the MIT License at <a href={GITHUB_REPO_URL} class="text-link">github.com/eeschimosu/linkmedic</a>. For privacy questions or security reports, open a GitHub issue or private security advisory in the repository.
+          The full source code for the Go daemon, Swift 6 iOS/macOS apps, and website is publicly
+          auditable under the MIT License at{" "}
+          <a href={GITHUB_REPO_URL} class="text-link">
+            github.com/eeschimosu/linkmedic
+          </a>
+          . For privacy inquiries or support, open an issue on GitHub or review our security policy
+          in{" "}
+          <a href={`${GITHUB_REPO_URL}/blob/main/SECURITY.md`} class="text-link">
+            SECURITY.md
+          </a>
+          .
         </p>
       </section>
     </div>
   </main>
 
-  <footer class="border-t border-line">
-    <div class="wrap py-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 text-[15px] text-ink-2">
-      <span>LinkMedic runs on your own network. No cloud account.</span>
-      <span class="flex flex-wrap gap-x-6 gap-y-2">
-        <a href="/" class="text-ink-2 hover:text-ink">Home</a>
-        <a href="/privacy" class="text-ink-2 hover:text-ink">Privacy</a>
-        <a href="/openapi.json" class="text-ink-2 hover:text-ink">OpenAPI</a>
-        <a href="/llms.txt" class="text-ink-2 hover:text-ink">llms.txt</a>
-      </span>
-    </div>
-  </footer>
+  <SiteFooter />
 </Layout>

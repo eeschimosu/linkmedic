@@ -5,6 +5,7 @@ public struct DaemonStatusResponse: Codable, Sendable {
     public let siteName: String
     public let simMode: Bool
     public let simScenario: String?
+    public let isp: ISPProfile?
     public let plugName: String
     public let plugDriver: String
     public let status: DaemonStatusView
@@ -14,6 +15,7 @@ public struct DaemonStatusResponse: Codable, Sendable {
         case siteName = "site_name"
         case simMode = "sim_mode"
         case simScenario = "sim_scenario"
+        case isp
         case plugName = "plug_name"
         case plugDriver = "plug_driver"
         case status
@@ -75,9 +77,20 @@ public enum DaemonClientError: LocalizedError, Sendable {
 }
 
 /// Real Swift 6 Sendable HTTP client for talking to local/Tailnet `linkmedicd`.
+/// Uses a non-caching ephemeral URLSession and reusable date parsing for fast LAN polling.
 public struct DaemonAPIClient: Sendable {
     public let baseURL: String
     public let bearerToken: String
+
+    private static let session: URLSession = {
+        let cfg = URLSessionConfiguration.ephemeral
+        cfg.requestCachePolicy = .reloadIgnoringLocalAndRemoteCacheData
+        cfg.urlCache = nil
+        cfg.timeoutIntervalForRequest = 5
+        cfg.timeoutIntervalForResource = 15
+        cfg.waitsForConnectivity = false
+        return URLSession(configuration: cfg)
+    }()
 
     public init(baseURL: String, bearerToken: String = "") {
         self.baseURL = baseURL.trimmingCharacters(in: CharacterSet(charactersIn: "/ "))
@@ -101,13 +114,28 @@ public struct DaemonAPIClient: Sendable {
         let _: [String: AnyCodableIgnore] = try await request(path: "/api/v1/cycle", method: "POST", body: body)
     }
 
+    public func setArmed(_ armed: Bool) async throws -> DaemonStatusResponse {
+        struct Payload: Encodable {
+            let armed: Bool
+        }
+        let body = try JSONEncoder().encode(Payload(armed: armed))
+        return try await request(path: "/api/v1/arm", method: "POST", body: body)
+    }
+
     private func request<T: Decodable>(path: String, method: String, body: Data?) async throws -> T {
-        guard let url = URL(string: baseURL + path) else {
+        guard
+            let url = URL(string: baseURL + path),
+            let scheme = url.scheme?.lowercased(),
+            (scheme == "http" || scheme == "https"),
+            let host = url.host,
+            !host.isEmpty
+        else {
             throw DaemonClientError.invalidURL
         }
         var req = URLRequest(url: url)
         req.httpMethod = method
         req.timeoutInterval = 5
+        req.cachePolicy = .reloadIgnoringLocalAndRemoteCacheData
         req.setValue("application/json", forHTTPHeaderField: "Accept")
         if !bearerToken.isEmpty {
             req.setValue("Bearer \(bearerToken)", forHTTPHeaderField: "Authorization")
@@ -117,7 +145,7 @@ public struct DaemonAPIClient: Sendable {
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }
 
-        let (data, response) = try await URLSession.shared.data(for: req)
+        let (data, response) = try await Self.session.data(for: req)
         guard let http = response as? HTTPURLResponse else {
             throw DaemonClientError.httpError(0)
         }
@@ -136,15 +164,20 @@ public struct DaemonAPIClient: Sendable {
         decoder.dateDecodingStrategy = .custom { dec in
             let container = try dec.singleValueContainer()
             let str = try container.decode(String.self)
-            let isoFrac = ISO8601DateFormatter()
-            isoFrac.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-            if let d = isoFrac.date(from: str) { return d }
-            let iso = ISO8601DateFormatter()
-            iso.formatOptions = [.withInternetDateTime]
-            if let d = iso.date(from: str) { return d }
+            if let d = Self.parseISO8601(str) {
+                return d
+            }
             throw DecodingError.dataCorruptedError(in: container, debugDescription: "Bad ISO date: \(str)")
         }
         return try decoder.decode(T.self, from: data)
+    }
+
+    /// Fast ISO-8601 parser using `Date.ISO8601FormatStyle` (value type, Sendable, zero heavy formatter alloc).
+    private static func parseISO8601(_ str: String) -> Date? {
+        if let d = try? Date.ISO8601FormatStyle(includingFractionalSeconds: true).parse(str) {
+            return d
+        }
+        return try? Date.ISO8601FormatStyle(includingFractionalSeconds: false).parse(str)
     }
 }
 

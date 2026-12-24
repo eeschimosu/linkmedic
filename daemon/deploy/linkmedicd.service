@@ -7,7 +7,8 @@ Wants=network-online.target
 Type=simple
 User=linkmedic
 Group=linkmedic
-ExecStart=/usr/local/bin/linkmedicd --config /etc/linkmedic/config.json --dry-run=false
+ExecStart=/usr/local/bin/linkmedicd --config /etc/linkmedic/config.json
+TimeoutStopSec=60s
 Restart=on-failure
 RestartSec=10
 NoNewPrivileges=true

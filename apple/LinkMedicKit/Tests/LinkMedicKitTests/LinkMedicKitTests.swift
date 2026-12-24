@@ -63,9 +63,61 @@ struct LinkMedicKitTests {
 
         let extracted = pdfDoc?.page(at: 0)?.string ?? ""
         #expect(extracted.contains("LinkMedic"))
+        #expect(extracted.contains("SIMULATED SAMPLE"))
         #expect(extracted.contains("F@ST3896LG-TN"))
         #expect(extracted.contains("Telenet"))
         #expect(extracted.contains("OUT-20261220-004"))
+        #expect(extracted.contains("Page 1 of 1"))
+    }
+
+    @Test("PDF generator paginates 12 and 40 incidents without dropping rows and sanitizes filenames")
+    func pdfPaginationAndFilenameSanitization() throws {
+        let now = Date(timeIntervalSince1970: 1_766_300_000)
+        for count in [12, 40] {
+            let incidents = (1...count).map { i in
+                OutageRecord(
+                    id: String(format: "OUT-20261220-%03d", i),
+                    startedAt: now.addingTimeInterval(Double(-i * 3600)),
+                    recoveredAt: now.addingTimeInterval(Double(-i * 3600 + 240)),
+                    durationSeconds: 240,
+                    kind: "silent_bridge_freeze",
+                    carrierStayedUp: true,
+                    dnsStayedGreen: true,
+                    backupHeldTraffic: true,
+                    backupLabel: "Starlink",
+                    plugCycled: true,
+                    plugDriver: "shelly",
+                    recoveryNote: "Long forensic recovery note verifying dynamic row sizing for incident #\(i) with carrier UP and DNS 14 ms."
+                )
+            }
+            let dossier = ISPDossierSummary(
+                generatedAt: now,
+                siteName: "Home",
+                isp: ISPProfile(provider: "KPN/XS4ALL ../Test"),
+                incidents: incidents,
+                isSimulated: false
+            )
+            let data = try DossierPDFGenerator.generatePDF(dossier: dossier)
+            let doc = try #require(PDFDocument(data: data))
+            #expect(doc.pageCount >= 2)
+            let allText = (0..<doc.pageCount).compactMap { doc.page(at: $0)?.string }.joined(separator: "\n")
+            #expect(allText.contains(String(format: "OUT-20261220-%03d", count)))
+            #expect(allText.contains("Page \(doc.pageCount) of \(doc.pageCount)"))
+            #expect(!allText.contains("SIMULATED SAMPLE"))
+        }
+
+        let safe = DossierPDFGenerator.sanitizeFilenameToken("KPN/XS4ALL ../Test")
+        #expect(!safe.contains("/"))
+        #expect(!safe.contains(".."))
+        #expect(safe == "KPN-XS4ALL-Test")
+    }
+
+    @Test("Normalized host matcher catches port/case/trailing-dot self-sabotage without false positives")
+    @MainActor
+    func normalizedHostMatching() {
+        #expect(WatchdogStore.hostsMatch("192.0.2.1", "http://192.0.2.1:80") == true)
+        #expect(WatchdogStore.hostsMatch("ROUTER.LAN.", "https://router.lan/api") == true)
+        #expect(WatchdogStore.hostsMatch("192.0.2.10", "http://192.0.2.1") == false)
     }
 
     @Test("DaemonAPIClient rejects malformed URL cleanly")

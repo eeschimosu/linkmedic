@@ -29,14 +29,17 @@ struct HardwareSetupView: View {
                         .font(.caption)
                         .foregroundStyle(TelemetryTheme.textSecondary)
 
-                    TextField("Plug Host / IP", text: $store.profile.plugHost)
-                    TextField("Flow or Switch ID", text: $store.profile.plugTargetID)
-                    TextField("Plug Label", text: $store.profile.plugName)
+                    labeledField("Plug Host / IP", text: $store.profile.plugHost, isURL: true)
+                    labeledField("Flow or Switch ID", text: $store.profile.plugTargetID, technical: true)
+                    labeledField("Plug Label", text: $store.profile.plugName)
 
                     Toggle("Dry-Run Safety Lock (No Live Relay Cuts)", isOn: $store.profile.dryRun)
                         .tint(TelemetryTheme.okFill)
-                    Toggle("Arm Automatic Silent-Freeze Cycling", isOn: $store.profile.armed)
-                        .tint(TelemetryTheme.actionFill)
+                    Toggle("Arm Automatic Silent-Freeze Cycling", isOn: Binding(
+                        get: { store.profile.armed },
+                        set: { newVal in Task { await store.setArmedRemote(newVal) } }
+                    ))
+                    .tint(TelemetryTheme.actionFill)
 
                     Button("Run Safe Dry-Run Relay Check") {
                         dryRunOutput = store.runDryRunPlugTest()
@@ -82,19 +85,30 @@ struct HardwareSetupView: View {
                 }
 
                 Section("ISP & Dual-WAN Profile (Used in PDF Dossier)") {
-                    TextField("ISP Provider", text: $store.profile.isp.provider)
-                    TextField("Modem Model", text: $store.profile.isp.modemModel)
-                    TextField("Modem MAC", text: $store.profile.isp.modemMAC)
+                    labeledField("ISP Provider", text: $store.profile.isp.provider)
+                    labeledField("Modem Model", text: $store.profile.isp.modemModel, technical: true)
+                    labeledField("Modem MAC", text: $store.profile.isp.modemMAC, technical: true)
+                    labeledField("Account Reference", text: $store.profile.isp.accountRef, technical: true)
+                    LabeledContent("Monthly Fee (EUR)") {
+                        TextField("68.50", value: $store.profile.isp.monthlyFeeEUR, format: .number.precision(.fractionLength(2)))
+                            .multilineTextAlignment(.trailing)
+                            #if os(iOS)
+                            .keyboardType(.decimalPad)
+                            #endif
+                    }
                     Toggle("Modem in Bridge Mode", isOn: $store.profile.isp.bridgeMode)
-                    TextField("Primary WAN Interface", text: $store.profile.isp.primaryIface)
-                    TextField("Backup WAN Label", text: $store.profile.isp.backupLabel)
-                    TextField("UniFi Gateway", text: $store.profile.unifiGatewayHost)
+                    labeledField("Primary WAN Interface", text: $store.profile.isp.primaryIface, technical: true)
+                    labeledField("Backup WAN Label", text: $store.profile.isp.backupLabel)
+                    labeledField("Gateway Host", text: $store.profile.unifiGatewayHost, technical: true)
                 }
 
                 Section("Local Daemon Endpoint") {
                     Toggle("Use Built-In Offline Hardware Simulator", isOn: $store.profile.useOfflineSimulator)
-                    TextField("linkmedicd URL", text: $store.profile.daemonURL)
-                    SecureField("API Bearer Token (optional on loopback)", text: $store.daemonBearerToken)
+                    labeledField("linkmedicd URL", text: $store.profile.daemonURL, isURL: true)
+                    LabeledContent("API Bearer Token") {
+                        SecureField("Optional on loopback", text: $store.daemonBearerToken)
+                            .multilineTextAlignment(.trailing)
+                    }
                     Button("Sync Live Daemon Now") {
                         Task {
                             _ = await store.syncFromLiveDaemon()
@@ -112,5 +126,18 @@ struct HardwareSetupView: View {
         .scrollContentBackground(.hidden)
         .background(TelemetryTheme.ground)
         .navigationTitle("Hardware & Guards")
+    }
+
+    @ViewBuilder
+    private func labeledField(_ label: String, text: Binding<String>, isURL: Bool = false, technical: Bool = false) -> some View {
+        LabeledContent(label) {
+            TextField(label, text: text)
+                .multilineTextAlignment(.trailing)
+                .autocorrectionDisabled(isURL || technical)
+                #if os(iOS)
+                .textInputAutocapitalization((isURL || technical) ? .never : .words)
+                .keyboardType(isURL ? .URL : .default)
+                #endif
+        }
     }
 }

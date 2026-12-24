@@ -15,6 +15,7 @@ import {
   FREEZE_AT,
   HEALED_AT,
   MANUAL_FIX_AT,
+  MANUAL_UNPLUG_AT,
   MOMENTS,
   type Mode,
   POWER_BACK_AT,
@@ -31,7 +32,7 @@ const INK: Record<Signal, string> = {
   backup: "var(--backup)",
   off: "var(--ink-3)",
 };
-const RESTING_AT: Record<Mode, number> = { linkmedic: 240, router: 1500 };
+const RESTING_AT: Record<Mode, number> = { linkmedic: 270, router: 1500 };
 
 interface Segment {
   d: string;
@@ -40,15 +41,19 @@ interface Segment {
 
 const px = (mode: Mode, t: number) => ((t / DURATION[mode]) * W).toFixed(1);
 
-/** One lead of the chart: a beat per passing check, a flat line when checks fail. 100 units high. */
+/** One lead of the chart: checks at 0:10 then each whole minute (or every 180s in 45-min router view). */
 function lead(mode: Mode, from: number, to: number, signal: Signal, beats: boolean): Segment {
   const base = 72;
+  const step = mode === "router" ? 180 : 60;
+  const half = mode === "router" ? 26 : 10;
   let d = `M ${px(mode, from)} ${base}`;
   if (beats) {
-    for (let t = 30; t + 10 <= to; t += 60) {
-      if (t - 10 < from) continue;
-      d += ` L ${px(mode, t - 9)} ${base} L ${px(mode, t - 6)} ${base + 9} L ${px(mode, t)} 30`;
-      d += ` L ${px(mode, t + 6)} ${base + 15} L ${px(mode, t + 10)} ${base}`;
+    const times: number[] = mode === "linkmedic" ? [10] : [20];
+    for (let t = step; t + half <= to; t += step) times.push(t);
+    for (const t of times) {
+      if (t - half < from || t + half > to) continue;
+      d += ` L ${px(mode, t - half * 0.9)} ${base} L ${px(mode, t - half * 0.6)} ${base + 9} L ${px(mode, t)} 30`;
+      d += ` L ${px(mode, t + half * 0.6)} ${base + 15} L ${px(mode, t + half)} ${base}`;
     }
   }
   return { d: `${d} L ${px(mode, to)} ${base}`, signal };
@@ -56,7 +61,7 @@ function lead(mode: Mode, from: number, to: number, signal: Signal, beats: boole
 
 function buildLeads(mode: Mode): { router: Segment[]; real: Segment[]; plug: Segment[] } {
   const end = DURATION[mode];
-  const off = mode === "linkmedic" ? CUT_AT : MANUAL_FIX_AT - 60;
+  const off = mode === "linkmedic" ? CUT_AT : MANUAL_UNPLUG_AT;
   const on = mode === "linkmedic" ? POWER_BACK_AT : MANUAL_FIX_AT;
   const plug: Segment[] = [
     {
@@ -66,7 +71,11 @@ function buildLeads(mode: Mode): { router: Segment[]; real: Segment[]; plug: Seg
   ];
   if (mode === "router") {
     return {
-      router: [lead(mode, 0, end, "ok", true)],
+      router: [
+        lead(mode, 0, MANUAL_UNPLUG_AT, "ok", true),
+        lead(mode, MANUAL_UNPLUG_AT, MANUAL_FIX_AT, "off", false),
+        lead(mode, MANUAL_FIX_AT, end, "ok", true),
+      ],
       real: [
         lead(mode, 0, FREEZE_AT, "ok", true),
         lead(mode, FREEZE_AT, MANUAL_FIX_AT, "freeze", false),
@@ -100,20 +109,58 @@ function Trace({ segments }: { segments: Segment[] }) {
       fill="none"
       strokeWidth={2.25}
       strokeLinejoin="round"
+      strokeDasharray={s.signal === "freeze" ? "6 5" : undefined}
       vectorEffect="non-scaling-stroke"
     />
   ));
 }
 
+function FailedCheckMarkers() {
+  const checks = [
+    { t: 60, n: "1" },
+    { t: 120, n: "2" },
+    { t: 180, n: "3" },
+  ];
+  return (
+    <>
+      {checks.map((c) => {
+        const x = (c.t / DURATION.linkmedic) * W;
+        return (
+          <g key={c.n} stroke="var(--freeze)" fill="var(--freeze)">
+            <path
+              d={`M ${x - 5} 67 L ${x + 5} 77 M ${x + 5} 67 L ${x - 5} 77`}
+              strokeWidth={2}
+              vectorEffect="non-scaling-stroke"
+            />
+            <text
+              x={x}
+              y={58}
+              textAnchor="middle"
+              stroke="none"
+              fontSize={12}
+              fontWeight={700}
+              fontFamily="var(--font-sans)"
+            >
+              {c.n}
+            </text>
+          </g>
+        );
+      })}
+    </>
+  );
+}
+
 function Lead({
   id,
   name,
+  note,
   className,
   playhead,
   children,
 }: {
   id: string;
   name: string;
+  note?: string;
   className: string;
   playhead: number;
   children: ReactNode;
@@ -135,6 +182,11 @@ function Lead({
       <span className="absolute left-3 sm:left-4 top-1 px-1 bg-surface text-[14px] leading-5 font-semibold text-ink">
         {name}
       </span>
+      {note && (
+        <span className="absolute right-3 sm:right-4 top-1 px-1 bg-surface text-[12px] leading-5 text-ink-3">
+          {note}
+        </span>
+      )}
     </div>
   );
 }
@@ -146,26 +198,34 @@ export default function FreezeRecorder() {
   const [mode, setMode] = useState<Mode>("linkmedic");
   const [t, setT] = useState<number>(RESTING_AT.linkmedic);
   const [playing, setPlaying] = useState(false);
+  const [pausedMidway, setPausedMidway] = useState(false);
   const raf = useRef(0);
 
-  const stop = useCallback(() => {
+  const stop = useCallback((isPause = false) => {
     cancelAnimationFrame(raf.current);
     setPlaying(false);
+    setPausedMidway(isPause);
   }, []);
 
-  const play = useCallback((next: Mode) => {
+  const play = useCallback((next: Mode, startFrom = 0) => {
     cancelAnimationFrame(raf.current);
     setMode(next);
     const end = DURATION[next];
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setT(end);
+      const mList = MOMENTS[next];
+      const nextMoment = mList.find((m) => m.at > startFrom) ?? mList[0];
+      setT(nextMoment.at);
+      setPausedMidway(false);
       return;
     }
+    const origin = startFrom >= end - 1 ? 0 : startFrom;
+    const remainingMs = Math.max(400, ((end - origin) / end) * PLAY_MS);
     setPlaying(true);
+    setPausedMidway(false);
     const started = performance.now();
     const step = (now: number) => {
-      const k = Math.min(1, Math.max(0, (now - started) / PLAY_MS));
-      setT(k * end);
+      const k = Math.min(1, Math.max(0, (now - started) / remainingMs));
+      setT(origin + k * (end - origin));
       if (k < 1) raf.current = requestAnimationFrame(step);
       else setPlaying(false);
     };
@@ -176,7 +236,7 @@ export default function FreezeRecorder() {
     // The WebMCP simulate_wan_outage tool plays this same chart.
     const onSimulate = (ev: Event) => {
       const detail = (ev as CustomEvent<{ mode?: string }>).detail;
-      play(detail?.mode === "unprotected" ? "router" : "linkmedic");
+      play(detail?.mode === "unprotected" ? "router" : "linkmedic", 0);
     };
     window.addEventListener("linkmedic:simulate", onSimulate);
     return () => {
@@ -192,10 +252,12 @@ export default function FreezeRecorder() {
   const playhead = t / DURATION[mode];
 
   const choose = (next: Mode) => {
-    stop();
+    stop(false);
     setMode(next);
     setT(RESTING_AT[next]);
   };
+
+  const buttonLabel = playing ? "Pause" : pausedMidway ? "Resume" : "Replay";
 
   return (
     <div className="panel shadow-panel overflow-hidden" id="recorder">
@@ -231,14 +293,14 @@ export default function FreezeRecorder() {
         </p>
         <button
           type="button"
-          className="btn btn-quiet btn-sm w-[6.4rem] max-[420px]:w-auto"
-          aria-label={playing ? "Pause" : "Replay"}
-          onClick={() => (playing ? stop() : play(mode))}
+          className="btn btn-quiet btn-sm w-[6.6rem] max-[420px]:w-auto"
+          aria-label={buttonLabel}
+          onClick={() => (playing ? stop(true) : play(mode, pausedMidway ? t : 0))}
         >
           <svg width="11" height="12" viewBox="0 0 11 12" fill="currentColor" aria-hidden="true">
             <path d={playing ? "M1 0h3v12H1zM7 0h3v12H7z" : "M0 0v12l11-6z"} />
           </svg>
-          <span className="max-[420px]:hidden">{playing ? "Pause" : "Replay"}</span>
+          <span className="max-[420px]:hidden">{buttonLabel}</span>
         </button>
       </div>
 
@@ -249,6 +311,7 @@ export default function FreezeRecorder() {
         <Lead
           id="router"
           name="Router reports"
+          note={mode === "router" ? "1 beat = 3 checks" : undefined}
           className="h-[90px] sm:h-[100px] lg:h-[120px]"
           playhead={playhead}
         >
@@ -261,6 +324,7 @@ export default function FreezeRecorder() {
           playhead={playhead}
         >
           <Trace segments={leads.real} />
+          {mode === "linkmedic" && <FailedCheckMarkers />}
         </Lead>
         <Lead
           id="plug"
@@ -272,15 +336,20 @@ export default function FreezeRecorder() {
         </Lead>
 
         <div className="relative h-7 border-t border-line bg-surface num text-[13px] leading-7 text-ink-3">
-          {Array.from({ length: majors }, (_, i) => i * TICK[mode]).map((s, i) => (
-            <span
-              key={s}
-              className={`absolute top-0 pl-1.5 ${i % 2 ? "hidden sm:inline" : ""} ${Math.abs(s / DURATION[mode] - playhead + 0.02) < 0.045 ? "invisible" : ""}`}
-              style={{ left: `${(s / DURATION[mode]) * 100}%` }}
-            >
-              {clock(s)}
-            </span>
-          ))}
+          {Array.from({ length: majors }, (_, i) => i * TICK[mode]).map((s, i) => {
+            const frac = s / DURATION[mode];
+            const isLast = i === majors - 1;
+            const collides = Math.abs(frac - playhead) < 0.12;
+            return (
+              <span
+                key={s}
+                className={`absolute top-0 ${isLast ? "pr-1.5 -translate-x-full sm:translate-x-0 sm:pl-1.5" : "pl-1.5"} ${i % 2 ? "hidden sm:inline" : ""} ${collides ? "invisible" : ""}`}
+                style={{ left: `${frac * 100}%` }}
+              >
+                {clock(s)}
+              </span>
+            );
+          })}
         </div>
 
         <div
@@ -304,7 +373,7 @@ export default function FreezeRecorder() {
           aria-label="Move through the freeze"
           aria-valuetext={`${clock(t)}, ${moments[active].title}`}
           onChange={(e) => {
-            stop();
+            stop(true);
             setT(Number(e.target.value));
           }}
         />
@@ -318,8 +387,8 @@ export default function FreezeRecorder() {
             type="button"
             aria-pressed={active === i}
             onClick={() => {
-              stop();
-              setT(m.at === CUT_AT ? FAILOVER_AT : m.at);
+              stop(false);
+              setT(m.at);
             }}
             className={`min-w-0 text-left py-2 ${cell(i)} ${active === i ? "bg-inset" : "bg-surface hover:bg-ground"}`}
           >

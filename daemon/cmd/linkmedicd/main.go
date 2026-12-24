@@ -38,6 +38,10 @@ func main() {
 	)
 	flag.Parse()
 
+	if flag.NArg() > 0 {
+		log.Fatalf("unexpected positional arguments %v (use --flag=value syntax, e.g. --arm=false)", flag.Args())
+	}
+
 	if *showVer {
 		fmt.Printf("linkmedicd %s\n", version)
 		return
@@ -92,19 +96,38 @@ func main() {
 	)
 
 	if *simMode {
+		if cfg.ISP.Provider == "" {
+			cfg.ISP = config.SampleISPConfig()
+		}
 		simulator = sim.New(cfg, store)
 		fsm = simulator.FSM()
 		prober = simulator
 		log.Printf("linkmedicd %s starting in SAFE OFFLINE SIMULATOR mode (dry_run=%v armed=%v)", version, cfg.DryRun, cfg.Plug.Armed)
 	} else {
-		driver := buildPlugDriver(cfg)
+		driver := buildPlugDriver(cfg, store)
 		fsm = statemachine.New(cfg.Hysteresis, cfg.ISP, driver, cfg.Plug.Armed, cfg.DryRun, nil)
-		// Restore durable 24h cycle timestamps so restarts never clear cooldown or circuit breaker!
-		fsm.RestoreCycleHistory(store.LoadCycleTimestamps())
-		fsm.SetCyclePersistHook(func(ts []time.Time) {
-			if err := store.SaveCycleTimestamps(ts); err != nil {
-				log.Printf("warning: failed to persist cycle history: %v", err)
+		// Restore durable 24h cycle state so restarts never clear cooldown, manual gap, or circuit breaker!
+		restoredState, loadErr := store.LoadCycleStateStrict()
+		if loadErr != nil {
+			if !cfg.DryRun && cfg.Plug.Armed {
+				log.Fatalf("safety block: cannot arm live mode with unreadable cycle state: %v", loadErr)
 			}
+			log.Printf("warning: cycle state unreadable (%v); continuing safely in dry-run/disarmed mode", loadErr)
+		} else {
+			if restoredState.OnOwed {
+				log.Printf("startup recovery: previous run exited with power ON owed; restoring smart plug ON now")
+				if r, ok := driver.(plug.Restorer); ok {
+					restoreCtx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+					if err := r.EnsurePowerOn(restoreCtx); err != nil {
+						log.Printf("warning: startup EnsurePowerOn failed: %v", err)
+					}
+					cancel()
+				}
+			}
+			fsm.RestoreCycleState(restoredState)
+		}
+		fsm.SetStatePersistHook(func(st statemachine.CycleState) error {
+			return store.SaveCycleState(st)
 		})
 		prober = buildLiveProber(cfg)
 		log.Printf("linkmedicd %s starting (site=%q driver=%s dry_run=%v armed=%v restored_24h_cycles=%d)", version, cfg.SiteName, cfg.Plug.Driver, cfg.DryRun, cfg.Plug.Armed, fsm.Status().CyclesInLast24h)
@@ -150,8 +173,8 @@ func main() {
 	for {
 		select {
 		case <-ctx.Done():
-			log.Println("shutting down linkmedicd cleanly...")
-			shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			log.Println("shutting down linkmedicd cleanly (waiting up to 45s for any active plug restore)...")
+			shutdownCtx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
 			_ = httpServer.Shutdown(shutdownCtx)
 			cancel()
 			return
@@ -176,7 +199,7 @@ func isLoopbackListen(addr string) bool {
 	return ip != nil && ip.IsLoopback()
 }
 
-func buildPlugDriver(cfg config.Config) plug.Driver {
+func buildPlugDriver(cfg config.Config, store *ledger.Store) plug.Driver {
 	var raw plug.Driver
 	switch cfg.Plug.Driver {
 	case "homey":
@@ -186,13 +209,20 @@ func buildPlugDriver(cfg config.Config) plug.Driver {
 			Kind:      cfg.Plug.HomeyKind,
 			TokenFile: cfg.Plug.TokenFile,
 			PlugName:  cfg.Plug.PlugName,
+			OnBeforePowerOff: func() error {
+				return store.SetOnOwed(true)
+			},
+			OnAfterPowerOn: func() error {
+				return store.SetOnOwed(false)
+			},
 		}
 	case "shelly":
 		swID, _ := strconv.Atoi(cfg.Plug.TargetID)
 		raw = &plug.ShellyDriver{
-			BaseURL:  cfg.Plug.BaseURL,
-			SwitchID: swID,
-			PlugName: cfg.Plug.PlugName,
+			BaseURL:   cfg.Plug.BaseURL,
+			SwitchID:  swID,
+			TokenFile: cfg.Plug.TokenFile,
+			PlugName:  cfg.Plug.PlugName,
 		}
 	case "tplink_matter":
 		raw = &plug.TPLinkMatterDriver{
@@ -216,11 +246,16 @@ func (e *enrichedProber) Probe(ctx context.Context) probe.Snapshot {
 	snap := e.live.Probe(ctx)
 	if e.unifi != nil {
 		if wan, err := e.unifi.ReadWANStatus(ctx); err == nil {
+			snap.PrimaryCarrierKnown = true
 			snap.PrimaryCarrierUp = wan.PrimaryCarrierUp
 			snap.ActiveWAN = wan.ActiveWAN
 			snap.BackupHealthy = wan.BackupHealthy
 			snap.BackupLatencyMS = wan.BackupLatencyMS
 			snap.WANSLADrifted = wan.WANSLADrifted
+		} else {
+			log.Printf("warning: UniFi status read failed (%v); marking active_wan=unknown", err)
+			snap.PrimaryCarrierKnown = false
+			snap.ActiveWAN = "unknown"
 		}
 	}
 	return snap

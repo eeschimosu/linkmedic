@@ -1,0 +1,25 @@
+name: iOS TestFlight Beta Invitation
+description: Request an invitation to the LinkMedic iOS & macOS TestFlight beta
+title: "[Beta Access]: "
+labels: ["beta"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        LinkMedic's Go daemon and Swift source code are open source (MIT) and can be built directly from source. Use this form if you want a pre-built Apple TestFlight invitation.
+        **Note:** do not post your private email publicly if you prefer—just share your setup and a maintainer will follow up.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform(s)
+      options:
+        - iOS + macOS
+        - iOS only
+        - macOS only
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: Router & smart plug setup (optional)
+      placeholder: "e.g., UniFi UCG Ultra + Starlink + Shelly Plug S"

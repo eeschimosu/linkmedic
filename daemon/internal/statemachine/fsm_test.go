@@ -293,6 +293,28 @@ func TestConfigSafetyFloorsRejectDangerousSettings(t *testing.T) {
 			c.Plug.Driver = "shelly"
 			c.Plug.BaseURL = ""
 		}},
+		{"shelly non-integer target_id", func(c *config.Config) {
+			c.Plug.Driver = "shelly"
+			c.Plug.BaseURL = "http://192.0.2.74"
+			c.Plug.TargetID = "abc"
+		}},
+		{"homey empty target_id", func(c *config.Config) {
+			c.Plug.Driver = "homey"
+			c.Plug.BaseURL = "http://192.0.2.50"
+			c.Plug.TargetID = ""
+		}},
+		{"duplicate probe endpoints", func(c *config.Config) {
+			c.Probe.Endpoints = []string{"1.1.1.1:443", "1.1.1.1:443"}
+		}},
+		{"endpoint missing port", func(c *config.Config) {
+			c.Probe.Endpoints = []string{"1.1.1.1", "8.8.8.8:443"}
+		}},
+		{"gateway_host self-sabotage with trailing dot", func(c *config.Config) {
+			c.GatewayHost = "router.lan."
+			c.Plug.Driver = "shelly"
+			c.Plug.BaseURL = "http://ROUTER.LAN"
+			c.Plug.TargetID = "0"
+		}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -362,5 +384,70 @@ func TestRestartRestoresCooldownAnd24hCircuitBreaker(t *testing.T) {
 	}
 	if mock3.Cycles() != 0 {
 		t.Fatalf("RESTART CIRCUIT-BREAKER VIOLATION: cycled with 4/4 restored cycles")
+	}
+}
+
+func TestPlugRejectedDoesNotBurnBudgetOrClaimCycle(t *testing.T) {
+	clk := newFakeClock()
+	cfg := config.DefaultConfig()
+	mockPlug := plug.NewMockDriver("Shelly Auth")
+	fsm := statemachine.New(cfg.Hysteresis, cfg.ISP, mockPlug, true, false, clk.Now)
+	ctx := context.Background()
+
+	mockPlug.SetNextError(&plug.CycleError{Class: plug.ErrClassRejected, Err: errors.New("HTTP 401")})
+	var dec statemachine.Decision
+	for i := 0; i < 3; i++ {
+		clk.Advance(time.Minute)
+		dec = fsm.Evaluate(ctx, silentFreezeSnap(clk.Now()))
+	}
+	if dec.Action != statemachine.ActionPlugRejected {
+		t.Fatalf("expected PLUG_REJECTED, got %s", dec.Action)
+	}
+	st := fsm.Status()
+	if st.CyclesInLast24h != 0 || st.CooldownRemainingS != 0 {
+		t.Fatalf("4xx plug rejection must not burn cycle budget or cooldown: %+v", st)
+	}
+}
+
+func TestUnknownActiveWANSuppressesAutoCycle(t *testing.T) {
+	clk := newFakeClock()
+	cfg := config.DefaultConfig()
+	mockPlug := plug.NewMockDriver("Shelly Modem")
+	fsm := statemachine.New(cfg.Hysteresis, cfg.ISP, mockPlug, true, false, clk.Now)
+	ctx := context.Background()
+
+	for i := 0; i < 5; i++ {
+		clk.Advance(time.Minute)
+		snap := silentFreezeSnap(clk.Now())
+		snap.ActiveWAN = "unknown"
+		dec := fsm.Evaluate(ctx, snap)
+		if dec.Action != statemachine.ActionCycleSuppressed {
+			t.Fatalf("expected CYCLE_SUPPRESSED on active_wan=unknown, got %s", dec.Action)
+		}
+	}
+	if mockPlug.Cycles() != 0 {
+		t.Fatalf("must never auto-cycle when gateway state is unknown, got %d cycles", mockPlug.Cycles())
+	}
+}
+
+func TestFuturePersistedTimestampFailsClosedIntoCooldown(t *testing.T) {
+	clk := newFakeClock()
+	cfg := config.DefaultConfig()
+	mockPlug := plug.NewMockDriver("Shelly Modem")
+	fsm := statemachine.New(cfg.Hysteresis, cfg.ISP, mockPlug, true, false, clk.Now)
+	ctx := context.Background()
+
+	// Simulates a device rebooting with an unsynced clock behind persisted cycle timestamps.
+	futureCycle := clk.Now().Add(4 * time.Hour)
+	fsm.RestoreCycleHistory([]time.Time{futureCycle})
+	if fsm.Status().State != statemachine.StateCooldownLocked || fsm.Status().CooldownRemainingS == 0 {
+		t.Fatalf("future timestamp must fail CLOSED into COOLDOWN_LOCKED, got %+v", fsm.Status())
+	}
+	for i := 0; i < 4; i++ {
+		clk.Advance(time.Minute)
+		fsm.Evaluate(ctx, silentFreezeSnap(clk.Now()))
+	}
+	if mockPlug.Cycles() != 0 {
+		t.Fatalf("clock rollback bypassed cooldown: got %d cycles", mockPlug.Cycles())
 	}
 }

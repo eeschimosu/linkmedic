@@ -151,9 +151,30 @@ func TestAPIAuthAndOriginGuards(t *testing.T) {
 	// 5. Simulator route is NOT exposed when simulator == nil -> 404
 	req, _ = http.NewRequest(http.MethodPost, ts.URL+"/api/v1/sim/scenario", bytes.NewBufferString(`{"scenario":"silent_freeze"}`))
 	req.Header.Set("Authorization", "Bearer secret-token-42")
+	req.Header.Set("Content-Type", "application/json")
 	resp, err = http.DefaultClient.Do(req)
 	if err != nil || resp.StatusCode != http.StatusNotFound {
 		t.Fatalf("expected 404 for disabled sim route, got %d (%v)", resp.StatusCode, err)
+	}
+	resp.Body.Close()
+
+	// 6. DNS rebinding Host header guard -> 403 Forbidden
+	req, _ = http.NewRequest(http.MethodGet, ts.URL+"/api/v1/status", nil)
+	req.Host = "attacker.example"
+	req.Header.Set("Authorization", "Bearer secret-token-42")
+	resp, err = http.DefaultClient.Do(req)
+	if err != nil || resp.StatusCode != http.StatusForbidden {
+		t.Fatalf("expected 403 for disallowed Host header, got %d (%v)", resp.StatusCode, err)
+	}
+	resp.Body.Close()
+
+	// 7. POST mutation without application/json Content-Type -> 415 Unsupported Media Type
+	req, _ = http.NewRequest(http.MethodPost, ts.URL+"/api/v1/arm", bytes.NewBufferString(`{"armed":true}`))
+	req.Header.Set("Authorization", "Bearer secret-token-42")
+	req.Header.Set("Content-Type", "text/plain")
+	resp, err = http.DefaultClient.Do(req)
+	if err != nil || resp.StatusCode != http.StatusUnsupportedMediaType {
+		t.Fatalf("expected 415 for non-JSON POST, got %d (%v)", resp.StatusCode, err)
 	}
 	resp.Body.Close()
 }

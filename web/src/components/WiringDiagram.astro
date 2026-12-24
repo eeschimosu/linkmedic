@@ -7,8 +7,28 @@ interface Props {
 const { compact = false, class: className } = Astro.props;
 
 const g = compact
-  ? { w: 360, h: 300, y: 92, x: [40, 134, 228, 320], plugY: 176, dishY: 238, name: 15, sub: 13.5, k: 0.82 }
-  : { w: 680, h: 470, y: 128, x: [70, 256, 442, 610], plugY: 256, dishY: 372, name: 18, sub: 16, k: 1.25 };
+  ? {
+      w: 360,
+      h: 300,
+      y: 92,
+      x: [40, 134, 228, 320],
+      plugY: 176,
+      dishY: 238,
+      name: 15,
+      sub: 13.5,
+      k: 0.82,
+    }
+  : {
+      w: 680,
+      h: 470,
+      y: 128,
+      x: [70, 256, 442, 610],
+      plugY: 256,
+      dishY: 372,
+      name: 18,
+      sub: 16,
+      k: 1.25,
+    };
 const [provider, modem, router, you] = g.x;
 const nameY = g.y - 44 * g.k - g.sub - 2;
 const subY = g.y - 44 * g.k + 2;
@@ -16,22 +36,36 @@ const subY = g.y - 44 * g.k + 2;
 
 <svg
   viewBox={`0 0 ${g.w} ${g.h}`}
-  class:list={['wiring w-full h-auto', className]}
+  class:list={["wiring w-full h-auto", className]}
   data-wiring
   role="img"
   aria-label="Wiring from your provider through the modem and router to your computer, with Starlink as the second line and a smart plug on the modem."
 >
   <path class="wire" data-part="wire-in" d={`M ${provider} ${g.y} H ${modem}`}></path>
   <path class="wire" data-part="wire-main" d={`M ${modem} ${g.y} H ${router}`}></path>
-  <path class="wire" data-part="wire-backup" data-live="off" d={`M ${provider} ${g.dishY} H ${router} V ${g.y}`}></path>
+  <path
+    class="wire"
+    data-part="wire-backup"
+    data-live="off"
+    d={`M ${provider} ${g.dishY} H ${router} V ${g.y}`}
+  ></path>
   <path class="wire" data-part="wire-home" d={`M ${router} ${g.y} H ${you}`}></path>
   <path class="device-line" d={`M ${modem} ${g.y} V ${g.plugY}`}></path>
 
   <path data-route="main" fill="none" d={`M ${provider} ${g.y} H ${you}`}></path>
-  <path data-route="backup" fill="none" d={`M ${provider} ${g.dishY} H ${router} V ${g.y} H ${you}`}></path>
+  <path
+    data-route="backup"
+    fill="none"
+    d={`M ${provider} ${g.dishY} H ${router} V ${g.y} H ${you}`}
+  ></path>
   <g data-packets data-stop={(modem - provider) / (you - provider)}>
     {Array.from({ length: 8 }, (_, i) => (
-      <circle class="packet" r={compact ? 3.5 : 5} cx={provider + ((you - provider) * (i + 0.5)) / 8} cy={g.y}></circle>
+      <circle
+        class="packet"
+        r={compact ? 3.5 : 5}
+        cx={provider + ((you - provider) * (i + 0.5)) / 8}
+        cy={g.y}
+      ></circle>
     ))}
   </g>
 
@@ -43,7 +77,9 @@ const subY = g.y - 44 * g.k + 2;
   <g transform={`translate(${modem} ${g.y}) scale(${g.k})`}>
     <rect class="device" x="-32" y="-19" width="64" height="38" rx="5"></rect>
     <path class="device-line" d="M-20 9h40"></path>
-    {[-18, -6, 6, 18].map((x) => <circle class="lamp" data-part="lamp-modem" cx={x} cy="-5" r="3.4"></circle>)}
+    {[-18, -6, 6, 18].map((x) => (
+      <circle class="lamp" data-part="lamp-modem" cx={x} cy="-5" r="3.4"></circle>
+    ))}
   </g>
 
   <g transform={`translate(${modem} ${g.plugY}) scale(${g.k})`}>
@@ -66,21 +102,71 @@ const subY = g.y - 44 * g.k + 2;
 
   <g transform={`translate(${provider} ${g.dishY}) scale(${g.k})`}>
     <path class="device-line" d="M0 8V26M-12 26h24"></path>
-    <rect class="device" x="-24" y="-10" width="48" height="17" rx="8" transform="rotate(-18)"></rect>
+    <rect
+      class="device"
+      x="-24"
+      y="-10"
+      width="48"
+      height="17"
+      rx="8"
+      transform="rotate(-18)"
+    ></rect>
   </g>
 
   <g style={`--n:${g.name}px`}>
-    <text x={provider} y={nameY} style={`font-size:${g.name}px`}>Provider</text>
-    <text x={modem} y={nameY} style={`font-size:${g.name}px`}>Modem</text>
-    <text x={router} y={nameY} style={`font-size:${g.name}px`}>Router</text>
-    <text x={you} y={nameY} style={`font-size:${g.name}px`}>You</text>
-    <text class="sub" data-part="text-provider" x={provider} y={subY} style={`font-size:${g.sub}px`}>Fine</text>
-    <text class="sub" data-part="text-modem" x={modem} y={subY} style={`font-size:${g.sub}px`}>Lights green</text>
-    <text class="sub" data-part="text-router" x={router} y={subY} style={`font-size:${g.sub}px`}>Healthy</text>
-    <text class="sub" data-part="text-you" x={you} y={subY} style={`font-size:${g.sub}px`}>Online</text>
-    <text x={modem + 34 * g.k} y={g.plugY - 1} style={`font-size:${g.name}px;text-anchor:start`}>Plug</text>
-    <text class="sub" data-part="text-plug" x={modem + 34 * g.k} y={g.plugY + g.sub + 1} style={`font-size:${g.sub}px;text-anchor:start`}>13.7 W</text>
-    <text x={provider} y={g.dishY + 46 * g.k} style={`font-size:${g.name}px`}>Starlink</text>
-    <text class="sub" data-part="text-backup" x={provider + 60 * g.k} y={g.dishY + 46 * g.k} style={`font-size:${g.sub}px;text-anchor:start`}>Standing by</text>
+    <text x={provider} y={nameY} style={`font-size:${g.name}px`}>
+      Provider
+    </text>
+    <text x={modem} y={nameY} style={`font-size:${g.name}px`}>
+      Modem
+    </text>
+    <text x={router} y={nameY} style={`font-size:${g.name}px`}>
+      Router
+    </text>
+    <text x={you} y={nameY} style={`font-size:${g.name}px`}>
+      You
+    </text>
+    <text
+      class="sub"
+      data-part="text-provider"
+      x={provider}
+      y={subY}
+      style={`font-size:${g.sub}px`}
+    >
+      Fine
+    </text>
+    <text class="sub" data-part="text-modem" x={modem} y={subY} style={`font-size:${g.sub}px`}>
+      Lights green
+    </text>
+    <text class="sub" data-part="text-router" x={router} y={subY} style={`font-size:${g.sub}px`}>
+      Healthy
+    </text>
+    <text class="sub" data-part="text-you" x={you} y={subY} style={`font-size:${g.sub}px`}>
+      Online
+    </text>
+    <text x={modem + 34 * g.k} y={g.plugY - 1} style={`font-size:${g.name}px;text-anchor:start`}>
+      Plug
+    </text>
+    <text
+      class="sub"
+      data-part="text-plug"
+      x={modem + 34 * g.k}
+      y={g.plugY + g.sub + 1}
+      style={`font-size:${g.sub}px;text-anchor:start`}
+    >
+      13.7 W
+    </text>
+    <text x={provider} y={g.dishY + 46 * g.k} style={`font-size:${g.name}px`}>
+      Starlink
+    </text>
+    <text
+      class="sub"
+      data-part="text-backup"
+      x={provider}
+      y={g.dishY + 46 * g.k + g.sub + 3}
+      style={`font-size:${g.sub}px`}
+    >
+      Standing by
+    </text>
   </g>
 </svg>

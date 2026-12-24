@@ -3,7 +3,7 @@ import SwiftUI
 
 @main
 struct LinkMedicIOSApp: App {
-    @State private var store = WatchdogStore()
+    @State private var store = WatchdogStore(persistSettings: true)
 
     var body: some Scene {
         WindowGroup {

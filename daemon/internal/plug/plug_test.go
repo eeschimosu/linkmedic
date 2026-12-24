@@ -104,3 +104,71 @@ func TestDialRefusedClassifiedAsPreSendUnreachable(t *testing.T) {
 		t.Fatalf("expected PRE_SEND_UNREACHABLE error class, got: %v", err)
 	}
 }
+
+func TestHomeyDeviceModeNeverReturnsPreSendErrorAfterOffAndRestoresOnCancel(t *testing.T) {
+	var calls []bool
+	var beforeCalls, afterCalls int
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Value bool `json:"value"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		calls = append(calls, body.Value)
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer ts.Close()
+
+	ctx, cancel := context.WithCancel(context.Background())
+	drv := &plug.HomeyDriver{
+		BaseURL:          ts.URL,
+		TargetID:         "dev-1",
+		Kind:             "device",
+		PlugName:         "Homey Direct Plug",
+		Client:           ts.Client(),
+		RestoreRetryWait: 5 * time.Millisecond,
+		OnBeforePowerOff: func() error { beforeCalls++; return nil },
+		OnAfterPowerOn:   func() error { afterCalls++; return nil },
+	}
+	go func() {
+		time.Sleep(25 * time.Millisecond)
+		cancel()
+	}()
+	_, err := drv.Cycle(ctx, 2*time.Second)
+	if err == nil {
+		t.Fatal("expected error when canceled mid-cycle")
+	}
+	if plug.IsPreSendUnreachable(err) {
+		t.Fatalf("must NEVER classify post-OFF cancel as PRE_SEND_UNREACHABLE: %v", err)
+	}
+	if len(calls) < 2 || calls[0] != false || calls[len(calls)-1] != true {
+		t.Fatalf("expected OFF followed by guaranteed ON restore on cancel, got calls=%v", calls)
+	}
+	if beforeCalls != 1 || afterCalls != 1 {
+		t.Fatalf("expected on_owed marker set & cleared once, got before=%d after=%d", beforeCalls, afterCalls)
+	}
+}
+
+func TestHomeyDeviceModeOnFailureClassifiedPostSendUncertain(t *testing.T) {
+	var ts *httptest.Server
+	ts = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		// Immediately close server after OFF so ON dial fails with connection refused!
+		go ts.Close()
+	}))
+
+	drv := &plug.HomeyDriver{
+		BaseURL:          ts.URL,
+		TargetID:         "dev-2",
+		Kind:             "device",
+		PlugName:         "Homey Direct Plug",
+		Client:           ts.Client(),
+		RestoreRetryWait: 5 * time.Millisecond,
+	}
+	_, err := drv.Cycle(context.Background(), 20*time.Millisecond)
+	if err == nil {
+		t.Fatal("expected ON failure error")
+	}
+	if plug.IsPreSendUnreachable(err) {
+		t.Fatalf("CRITICAL: ON dial error after OFF MUST NOT be PRE_SEND_UNREACHABLE: %v", err)
+	}
+}
