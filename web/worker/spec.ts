@@ -244,6 +244,30 @@ export function buildOpenApiDoc(siteUrl = DEFAULT_SITE_URL) {
       },
     },
     paths: {
+      "/api/health": {
+        servers: [{ url: base, description: "The website's own Worker" }],
+        get: {
+          operationId: "getHealth",
+          summary: "Liveness check",
+          responses: {
+            "200": {
+              description: "The Worker is answering",
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    required: ["ok", "service"],
+                    properties: {
+                      ok: { type: "boolean", const: true },
+                      service: { type: "string", const: "linkmedic" },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
       "/api/v1/simulate": {
         servers: [
           {

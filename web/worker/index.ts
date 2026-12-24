@@ -600,6 +600,13 @@ export async function handleRequest(request: Request, env?: Env): Promise<Respon
     });
   }
 
+  if (path === "/api/health") {
+    if (request.method !== "GET" && request.method !== "HEAD") {
+      return jsonResponse({ error: "Method not allowed" }, 405, { Allow: "GET, HEAD" });
+    }
+    return jsonResponse({ ok: true, service: "linkmedic" });
+  }
+
   if (path === "/api/v1/simulate") {
     return handleSimulateApi(request);
   }

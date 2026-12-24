@@ -222,3 +222,16 @@ test("Worker guards against null bodies, bad hysteresis types, URL host aliases,
   );
   assert.equal(badIdRes.status, 400);
 });
+
+test("GET /api/health answers 200 JSON and refuses writes", async () => {
+  const res = await handleRequest(new Request("https://linkmedic.iglustar.io/api/health"));
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get("content-type") ?? "", /application\/json/);
+  assert.equal(res.headers.get("cache-control"), "no-store");
+  assert.deepEqual(await res.json(), { ok: true, service: "linkmedic" });
+
+  const post = await handleRequest(
+    new Request("https://linkmedic.iglustar.io/api/health", { method: "POST" }),
+  );
+  assert.equal(post.status, 405);
+});
