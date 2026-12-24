@@ -109,6 +109,10 @@ body {
   outline-offset: 2px;
 }
 
+:not(pre) > code {
+  overflow-wrap: anywhere;
+}
+
 button:not(:disabled) {
   cursor: pointer;
 }
