@@ -44,5 +44,7 @@ The LinkMedic icon combines three recognizable hardware motifs inside a dark ano
 - `web/public/app-icon.png` — 512×512 PNG for web & social previews
 - `web/public/og-image.webp` — 1200×630 Open Graph share card; `og-image.png` is the same card for readers without WebP
 - `web/public/hero-light.webp`, `web/public/hero-dark.webp` — 1280×874 homepage and README illustration, one per theme
+- `web/public/samples/demo.mp4`, `demo-poster.webp` — 15-second link inspector demo, 1920×1080, H.264 and AAC
+- `docs/launch-gallery/` — five 1270×760 gallery slides
 
 The illustration was generated with Gemini and shows the one idea to keep in any new version: the modem is frozen in ice, its lights are still green, and **no cable is cut**. Its background is exactly `ground`, so it needs no frame. Words on the share card are set in IBM Plex Sans, never generated.

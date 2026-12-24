@@ -227,6 +227,8 @@ The Mac and iPhone app is in a small private beta for now.
 I'd like to know which smart plugs and routers you use, and what your last "is it just me?" turned out to be.
 ```
 
+**Link inspector gallery:** five finished slides at 1270×760 and a 15-second video are in [`launch-gallery/`](launch-gallery/README.md), for a launch that leads with the link inspector. The table below is the plan for the "site or line" launch.
+
 **Gallery** (real captures only)
 
 | # | Capture | Headline |

@@ -27,6 +27,9 @@
 /hero-*.webp
   Cache-Control: public, max-age=86400
 
+/samples/*
+  Cache-Control: public, max-age=86400
+
 /og-image.webp
   Cache-Control: public, max-age=86400
 

@@ -120,6 +120,11 @@ export const COPY = {
     privacy:
       "The text stays in your browser. Only the addresses in it are sent, to be checked from Cloudflare's network. Leave out private links.",
     button: "Check links",
+    video: {
+      label:
+        "Demo: five links are pasted and checked. One goes through three redirects, one ends in a 404 and one loops. The result is copied as Markdown.",
+      caption: "15 seconds, with sound. The links in it are made up.",
+    },
   },
   setup: {
     title: "Start by only watching",

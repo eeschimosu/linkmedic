@@ -53,7 +53,7 @@ Add `--json` or `--markdown` for other output, `--warn-days 30` to be warned ear
 
 **From outside**, on [linkmedic.iglustar.io/check](https://linkmedic.iglustar.io/check/): the same report from Cloudflare's network, with a link and an image you can share. Also as `GET /api/v1/check?url=example.com` and as the `check_site` MCP tool.
 
-**A whole page of links**, on [linkmedic.iglustar.io/#links](https://linkmedic.iglustar.io/#links): paste HTML, Markdown or a list of addresses. It follows up to 10 links one redirect at a time, marks the broken ones and gives the address to use instead. The result copies as a Markdown table.
+**A whole page of links**, on [linkmedic.iglustar.io/#links](https://linkmedic.iglustar.io/#links): paste HTML, Markdown or a list of addresses. It follows up to 10 links one redirect at a time, marks the broken ones and gives the address to use instead. The result copies as a Markdown table. [Watch it in 15 seconds](web/public/samples/demo.mp4).
 
 **On a schedule**, as a GitHub Action:
 
