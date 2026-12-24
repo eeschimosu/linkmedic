@@ -20,6 +20,7 @@ import {
   BadTarget,
   buildBadge,
   checkSite,
+  isCloudflareAddress,
   isPublicAddress,
   parseTarget,
   type CheckDeps,
@@ -141,6 +142,31 @@ test("follows redirects and reports a healthy site", async () => {
     r.checks.map((c) => c.id),
     ["dns", "redirects", "certificate", "answer", "hsts"],
   );
+});
+
+test("only the address decides whether a site sits behind Cloudflare", async () => {
+  // In production every fetched response carries "server: cloudflare".
+  const page: Page = { status: 200, headers: { server: "cloudflare" } };
+  const asked: string[] = [];
+  const { deps } = fakeDeps(
+    { "https://own.com/": page, "https://proxied.com/": page },
+    { "own.com": ["140.82.121.4"], "proxied.com": ["104.16.132.229"] },
+  );
+  deps.readChain = (host) => {
+    asked.push(host);
+    return Promise.reject(new Error("not reachable"));
+  };
+  await run("own.com", deps);
+  const proxied = await run("proxied.com", deps);
+  assert.deepEqual(asked, ["own.com"]);
+  assert.equal(proxied.hops[0].tls?.unread, "the site sits behind Cloudflare");
+
+  for (const ip of ["104.16.0.0", "104.27.255.255", "172.71.255.255", "2606:4700::6810:84e5"]) {
+    assert.equal(isCloudflareAddress(ip), true, ip);
+  }
+  for (const ip of ["104.15.255.255", "104.28.0.0", "172.72.0.0", "2606:50c0::1"]) {
+    assert.equal(isCloudflareAddress(ip), false, ip);
+  }
 });
 
 test("never follows a redirect into a private network", async () => {

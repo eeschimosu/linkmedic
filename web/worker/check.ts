@@ -92,6 +92,40 @@ export function refusal(url: URL): string | null {
   return null;
 }
 
+// https://www.cloudflare.com/ips/. Workers cannot open sockets to these, and the "server" header is
+// no help: Cloudflare sets it on every response a Worker fetches.
+const CLOUDFLARE_V4 = [
+  "173.245.48.0/20",
+  "103.21.244.0/22",
+  "103.22.200.0/22",
+  "103.31.4.0/22",
+  "141.101.64.0/18",
+  "108.162.192.0/18",
+  "190.93.240.0/20",
+  "188.114.96.0/20",
+  "197.234.240.0/22",
+  "198.41.128.0/17",
+  "162.158.0.0/15",
+  "104.16.0.0/13",
+  "104.24.0.0/14",
+  "172.64.0.0/13",
+  "131.0.72.0/22",
+];
+const CLOUDFLARE_V6 =
+  /^(2400:cb00|2606:4700|2803:f800|2405:b500|2405:8100|2a06:98c[0-7]|2c0f:f248):/i;
+
+const toInt = (ip: string) => ip.split(".").reduce((n, part) => n * 256 + Number(part), 0);
+
+export function isCloudflareAddress(address: string): boolean {
+  if (address.includes(":")) return CLOUDFLARE_V6.test(address);
+  const ip = toInt(address);
+  return CLOUDFLARE_V4.some((range) => {
+    const [base, bits] = range.split("/");
+    const start = toInt(base);
+    return ip >= start && ip < start + 2 ** (32 - Number(bits));
+  });
+}
+
 export function isPublicAddress(address: string): boolean {
   if (address.includes(":")) {
     // Global unicast only, without documentation, 6to4 and Teredo ranges that can embed private IPv4.
@@ -187,7 +221,7 @@ async function visit(
   jar: Jar,
   deadline: AbortSignal,
   deps: CheckDeps,
-): Promise<{ hop: Hop; next: URL | null; viaCloudflare: boolean }> {
+): Promise<{ hop: Hop; next: URL | null }> {
   const hop: Hop = { url: url.href, ms: 0, hsts: false };
   const secure = url.protocol === "https:";
   const start = Date.now();
@@ -212,24 +246,23 @@ async function visit(
         ? "no answer before the time limit"
         : "the connection failed";
     if (secure) hop.tls = { trusted: false, chain: [] };
-    return { hop, next: null, viaCloudflare: false };
+    return { hop, next: null };
   }
   hop.ms = Date.now() - start;
   await res.body?.cancel().catch(() => {});
   storeCookies(jar, url.hostname, res);
 
-  const viaCloudflare = res.headers.get("server")?.toLowerCase() === "cloudflare";
   if (res.status in CLOUDFLARE_ERRORS) {
     hop.error = CLOUDFLARE_ERRORS[res.status];
     if (secure) hop.tls = { trusted: false, chain: [] };
-    return { hop, next: null, viaCloudflare };
+    return { hop, next: null };
   }
   hop.status = res.status;
   hop.hsts = secure && res.headers.has("strict-transport-security");
   if (secure) hop.tls = { trusted: true, chain: [] };
 
   const location = res.status >= 300 && res.status < 400 ? res.headers.get("location") : null;
-  if (!location) return { hop, next: null, viaCloudflare };
+  if (!location) return { hop, next: null };
   try {
     const next = new URL(location, url);
     next.hash = "";
@@ -237,24 +270,23 @@ async function visit(
     const reason = refusal(next);
     if (reason) {
       hop.error = `it redirects to ${next.host || next.protocol}, which cannot be checked from here`;
-      return { hop, next: null, viaCloudflare };
+      return { hop, next: null };
     }
-    return { hop, next, viaCloudflare };
+    return { hop, next };
   } catch {
     hop.error = "it redirects to an address that makes no sense";
-    return { hop, next: null, viaCloudflare };
+    return { hop, next: null };
   }
 }
 
 async function inspectCertificate(
   hop: Hop,
   address: string | undefined,
-  viaCloudflare: boolean,
   deps: CheckDeps,
 ): Promise<void> {
   if (!hop.tls) return;
-  if (viaCloudflare || !address) {
-    hop.tls.unread = viaCloudflare ? "the site sits behind Cloudflare" : "no address to read from";
+  if (!address || isCloudflareAddress(address)) {
+    hop.tls.unread = address ? "the site sits behind Cloudflare" : "no address to read from";
     return;
   }
   const host = new URL(hop.url).hostname;
@@ -323,12 +355,12 @@ export async function checkSite(target: URL, deps: CheckDeps): Promise<Report> {
         }
         addresses.set(url.hostname, dns.addresses);
       }
-      const { hop, next, viaCloudflare } = await visit(url, jar, deadline, deps);
+      const { hop, next } = await visit(url, jar, deadline, deps);
       report.hops.push(hop);
       if (hop.tls && !inspected.has(url.hostname)) {
         const list = addresses.get(url.hostname) ?? [];
         const address = list.find((a) => !a.includes(":")) ?? list[0];
-        inspected.set(url.hostname, inspectCertificate(hop, address, viaCloudflare, deps));
+        inspected.set(url.hostname, inspectCertificate(hop, address, deps));
       }
       current = next;
     }

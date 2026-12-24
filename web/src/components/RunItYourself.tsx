@@ -57,9 +57,9 @@ function snippets(target: string, warnDays: number): Snippet[] {
     },
     {
       id: "badge",
-      tab: "README badge",
+      tab: "Badge",
       code: `[![Site check](${SITE_URL}/api/v1/badge.svg?url=${encoded})](${SITE_URL}/check/?url=${encoded})`,
-      note: "Refreshes about every 10 minutes and opens the full report.",
+      note: "Paste it into a README. Refreshes about every 10 minutes and opens the full report.",
     },
   ];
   if (HOMEBREW_TAP) {
