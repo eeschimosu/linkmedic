@@ -1,0 +1,98 @@
+---
+import SiteFooter from "../components/SiteFooter.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import { GITHUB_REPO_URL } from "../config/site";
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout
+  title="Terms of Use | LinkMedic"
+  description="Terms for the LinkMedic website, the site check, the public API, the open-source linkmedicd daemon, and the iOS and macOS apps."
+  canonicalPath="/terms/"
+>
+  <SiteHeader />
+
+  <main id="main" tabindex="-1" class="wrap py-14 sm:py-20 max-w-[760px]">
+    <p class="m-0 text-[14px] font-semibold uppercase tracking-[0.06em] text-ink-2">
+      Effective December 24, 2026
+    </p>
+    <h1 class="section-title m-0 mt-2">Terms of Use</h1>
+    <p class="lede mt-4 mb-10">
+      These terms cover this website, its site check and public API, the open-source{" "}
+      <code class="font-mono text-[15px]">linkmedicd</code> daemon, and the LinkMedic apps for iOS and
+      macOS. By using them you accept these terms.
+    </p>
+
+    <div class="panel p-6 sm:p-8 space-y-8 text-[16px] leading-relaxed text-ink">
+      <section>
+        <h2 class="m-0 text-[20px] leading-snug font-semibold">1. Price and license</h2>
+        <p class="mt-2.5 mb-0 text-ink-2">
+          The website and the daemon are free to use, with no account. The source code is available
+          under the{" "}
+          <a href={`${GITHUB_REPO_URL}/blob/main/LICENSE`} class="text-link">
+            MIT License
+          </a>
+          . For the code, that license takes precedence over this page.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m-0 text-[20px] leading-snug font-semibold">2. Restarting your modem</h2>
+        <p class="mt-2.5 mb-0 text-ink-2">
+          The daemon can cut the power to a modem through a smart plug, but only after you configure
+          and arm it. You decide which device sits behind that plug. Do not use it for equipment that
+          must never lose power, such as medical devices, alarm systems, or a line you need for
+          emergency calls. Run it in dry-run mode first.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m-0 text-[20px] leading-snug font-semibold">3. Outage reports and credits</h2>
+        <p class="mt-2.5 mb-0 text-ink-2">
+          Reports and credit amounts are estimates based on what your own daemon measured. They are
+          not legal advice, and they do not guarantee a refund. Your contract with your provider
+          decides what you are owed. Samples on this site and in the simulator are marked as
+          simulated. Do not present them as evidence.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m-0 text-[20px] leading-snug font-semibold">4. Site check, API, and MCP tools</h2>
+        <p class="mt-2.5 mb-0 text-ink-2">
+          Check only public addresses. Do not use the check to overload a site, to look for security
+          holes in systems you have no permission to test, or to get around the rate limits. We may
+          block traffic that does this. A result shows what Cloudflare's network saw at that moment;
+          it can differ from what you see at home.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m-0 text-[20px] leading-snug font-semibold">5. No warranty</h2>
+        <p class="mt-2.5 mb-0 text-ink-2">
+          LinkMedic is provided as is, without warranty of any kind, and may change or stop at any
+          time. As far as the law allows, the maintainers are not liable for outages, lost data,
+          damaged hardware, or other losses that follow from using it. Nothing here limits rights you
+          have by law as a consumer.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="m-0 text-[20px] leading-snug font-semibold">6. Changes and contact</h2>
+        <p class="mt-2.5 mb-0 text-ink-2">
+          If these terms change, the date at the top changes too. How data is handled is described in
+          the{" "}
+          <a href="/privacy/" class="text-link">
+            privacy policy
+          </a>
+          . Questions are welcome as an issue on{" "}
+          <a href={GITHUB_REPO_URL} class="text-link">
+            GitHub
+          </a>
+          .
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <SiteFooter />
+</Layout>

@@ -60,6 +60,16 @@ struct PulseDashboardView: View {
                     )
                 }
 
+                if store.isSimulatedData {
+                    Label("SIMULATED SAMPLE — Not your connection. Switch to Live Daemon under Hardware to see real readings.", systemImage: "exclamationmark.triangle.fill")
+                        .font(.footnote.weight(.bold))
+                        .foregroundStyle(.black)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(12)
+                        .background(.orange, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                }
+
                 heroPulseCard
                 dualWANMatrix
                 guardedRelayCard

@@ -540,6 +540,12 @@ export function buildSitemapXml(siteUrl = DEFAULT_SITE_URL): string {
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>${base}/terms/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>${base}/llms.txt</loc>
     <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>

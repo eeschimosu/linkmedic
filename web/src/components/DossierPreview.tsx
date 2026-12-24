@@ -204,7 +204,7 @@ export default function DossierPreview() {
                 <td className="inline-block md:table-cell md:pl-8 md:pr-4 md:py-3.5 num font-semibold align-top whitespace-nowrap">
                   {r.id}
                 </td>
-                <td className="inline-block md:table-cell float-right md:float-none md:hidden num font-semibold text-freeze">
+                <td className="inline-block float-right md:hidden num font-semibold text-freeze">
                   {duration(r.seconds)}
                 </td>
                 <td className="block md:table-cell md:px-4 md:py-3.5 num text-ink-2 align-top whitespace-nowrap">
