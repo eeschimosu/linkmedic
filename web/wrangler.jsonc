@@ -7,6 +7,15 @@
   "vars": {
     "SITE_URL": "https://linkmedic.iglustar.io"
   },
+  // Calls to our own hostnames must take the public route instead of looping inside this Worker.
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "ratelimits": [
+    {
+      "name": "CHECK_LIMIT",
+      "namespace_id": "7714201",
+      "simple": { "limit": 20, "period": 60 }
+    }
+  ],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

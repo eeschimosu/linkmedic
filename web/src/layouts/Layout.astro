@@ -201,6 +201,23 @@ const structuredData = [
         });
 
         mc.registerTool({
+          name: "check_site",
+          description:
+            "Check whether a public website works, from Cloudflare's network: name lookup, redirects, certificate chain and expiry, HTTP status and HSTS.",
+          inputSchema: {
+            type: "object",
+            required: ["url"],
+            properties: { url: { type: "string", description: "Such as example.com" } },
+          },
+          execute: async (args = {}) => {
+            const res = await fetch(
+              `/api/v1/check?url=${encodeURIComponent(String(args.url ?? ""))}`,
+            );
+            return await res.json();
+          },
+        });
+
+        mc.registerTool({
           name: "generate_isp_escalation_dossier",
           description:
             "Generate a structured ISP Escalation & Refund Dossier (JSON + Markdown) from verified silent bridge-freeze incidents.",

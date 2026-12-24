@@ -1,0 +1,808 @@
+{
+  "brand": "LinkMedic",
+  "url": "https://linkmedic.iglustar.io",
+  "repository": "https://github.com/eeschimosu/linkmedic",
+  "status": "draft",
+  "notes": [
+    "Nothing here is scheduled or posted. Eduard approves each item.",
+    "Day 1 is the launch day Eduard picks, not a calendar date. Recommended: 5 January 2027 or later.",
+    "Text in [square brackets] must be replaced before posting.",
+    "Hacker News is left out on purpose: its rules forbid generated text. See LAUNCH_PACK.md."
+  ],
+  "daily_posts": [
+    {
+      "day": 1,
+      "status": "draft",
+      "channel": "x",
+      "angle": "The question",
+      "copy": "A page won't open. Is it them, or you?\n\nType the address. It gets checked from outside your house: name lookup, redirects, certificate, answer. If it works there, look at your own side.\n\nhttps://linkmedic.iglustar.io/check/",
+      "visual_cue": "Screen recording: an address typed, the report filling in.",
+      "cta": "Check an address"
+    },
+    {
+      "day": 2,
+      "status": "draft",
+      "channel": "youtube",
+      "angle": "Is it down, or is it me?",
+      "script_id": "lm-site-or-line",
+      "title": "Is it down, or is it me?",
+      "copy": "A page will not open. This checks it from outside your network, so you know who has to fix it.",
+      "visual_cue": "Short filmed from script lm-site-or-line.",
+      "cta": "Check an address: linkmedic.iglustar.io/check"
+    },
+    {
+      "day": 3,
+      "status": "draft",
+      "channel": "reddit",
+      "angle": "The daemon, for people who host their own",
+      "community": "r/selfhosted",
+      "title": "LinkMedic: a small Go daemon that notices when a modem is frozen but still answers ping (MIT, no cloud)",
+      "check_first": "Read the sidebar while signed in. It overrides this plan.",
+      "copy": "I made this, so take it with the usual salt.\n\nMy modem sits in bridge mode behind my own router. Sometimes it freezes in a way the router can't see: the cable is up, ping and DNS answer, and no new TCP connection opens. The router's failover checks ping, so the backup line never takes over.\n\nlinkmedicd opens a real TLS connection to three providers every minute. After three bad rounds it can switch the modem off and on through a local smart plug (Shelly, Homey, or a TP-Link/Matter bridge).\n\nWhat I cared about most is that it does not make things worse:\n\n- dry run by default, and it works fine without any plug as a logger\n- at least 30 minutes between restarts, 2 hours by default\n- at most 4 restarts a day by default, remembered across daemon restarts\n- it refuses to start if the plug address is your router's address\n\nIt runs as one Go binary or a container, has Prometheus metrics, and needs no account.\n\nThere is also a one-off command that needs no setup and answers \"is it the site or my line?\":\n\ngo run github.com/eeschimosu/linkmedic/daemon/cmd/linkmedicd@main check example.com\n\nCode: https://github.com/eeschimosu/linkmedic\n\nWhich plugs or routers should it support next?",
+      "visual_cue": "None. Text post.",
+      "cta": "Which plugs or routers next?"
+    },
+    {
+      "day": 4,
+      "status": "draft",
+      "channel": "x",
+      "angle": "Ping lies",
+      "copy": "My modem's favourite trick: freeze completely, keep every light on, and still answer ping.\n\nThe router pings, gets a reply, and reports that all is well. Nothing opens.\n\nPing tells you the box is awake. It doesn't tell you it's working.",
+      "visual_cue": "Homepage chart with 'Router alone' selected and the word Simulation visible.",
+      "cta": "None"
+    },
+    {
+      "day": 5,
+      "status": "draft",
+      "channel": "youtube",
+      "angle": "Ping works. The internet doesn't.",
+      "script_id": "lm-ping-lies",
+      "title": "Ping works. The internet doesn't.",
+      "copy": "Ping is one small packet. A web page needs a full connection. When they disagree, believe the connection.\n\nping -c 2 1.1.1.1; curl -m 5 -sI https://1.1.1.1 | head -1",
+      "visual_cue": "Short filmed from script lm-ping-lies.",
+      "cta": "Check an address: linkmedic.iglustar.io/check"
+    },
+    {
+      "day": 6,
+      "status": "draft",
+      "channel": "linkedin",
+      "angle": "Monitoring that checks the wrong thing",
+      "copy": "A backup internet line is only useful if something notices that the first one is broken.\n\nMany routers decide that with ping. Some modems freeze in a way that still answers ping, so the router sees a healthy line and the backup sits there, paid for and unused.\n\nThe fix is dull: test what people actually do. Open a real connection to a few unrelated providers, and only act after several failures in a row.\n\nI built that as a small open source tool. It also keeps a dated log, which helps when the provider says the line looks fine from their side.\n\nhttps://github.com/eeschimosu/linkmedic",
+      "visual_cue": "Homepage chart, light theme, Simulation label visible.",
+      "cta": "Read the code"
+    },
+    {
+      "day": 7,
+      "status": "draft",
+      "channel": "youtube",
+      "angle": "When does this certificate die?",
+      "script_id": "lm-expiry-date",
+      "title": "When does this certificate die?",
+      "copy": "Every certificate has an end date. You can read it in one line, for any site.\n\necho | openssl s_client -connect github.com:443 -servername github.com 2>/dev/null | openssl x509 -noout -enddate",
+      "visual_cue": "Short filmed from script lm-expiry-date.",
+      "cta": "Check an address: linkmedic.iglustar.io/check"
+    },
+    {
+      "day": 8,
+      "status": "draft",
+      "channel": "x",
+      "angle": "The command",
+      "copy": "Same question, asked from your own desk:\n\ngo run github.com/eeschimosu/linkmedic/daemon/cmd/linkmedicd@main check example.com\n\nIt checks the site and your line, then tells you which one is broken.",
+      "visual_cue": "Terminal capture with the 'Your line' row highlighted.",
+      "cta": "Run it"
+    },
+    {
+      "day": 9,
+      "status": "draft",
+      "channel": "reddit",
+      "angle": "The Action, in the weekly thread",
+      "community": "r/devops",
+      "title": "A GitHub Action that fails when a certificate is about to expire or a redirect breaks",
+      "check_first": "Read the sidebar while signed in. It overrides this plan.",
+      "copy": "Disclosure: I wrote this. MIT, nothing to buy.\n\nA small Action that checks your public addresses on a schedule. It fails the job when a name stops resolving, redirects loop, the server leaves out an intermediate certificate, the page errors, or a certificate has fewer than 21 days left. The report lands in the job summary.\n\n- uses: eeschimosu/linkmedic@main\n  with:\n    urls: |\n      https://example.com/\n    warn-days: \"21\"\n    fail-on: warn\n\nIt builds a Go binary with no dependencies outside the standard library, so there is no container to pull and little to audit. The same binary runs in a terminal and prints JSON or Markdown.\n\nThe missing intermediate is the one I find most useful: browsers often hide it, while curl and other machines fail.\n\nhttps://github.com/eeschimosu/linkmedic\n\nWhat do you check that this doesn't?",
+      "visual_cue": "None. Text post.",
+      "cta": "What do you check that this doesn't?"
+    },
+    {
+      "day": 10,
+      "status": "draft",
+      "channel": "youtube",
+      "angle": "Works in Chrome, fails in curl",
+      "script_id": "lm-works-in-chrome",
+      "title": "Works in Chrome, fails in curl",
+      "copy": "The server left out a certificate in the middle of the chain. Browsers often find it on their own. Scripts usually don't.\n\ncurl -sS -o /dev/null https://incomplete-chain.badssl.com",
+      "visual_cue": "Short filmed from script lm-works-in-chrome.",
+      "cta": "Check an address: linkmedic.iglustar.io/check"
+    },
+    {
+      "day": 11,
+      "status": "draft",
+      "channel": "x",
+      "angle": "Boot loops",
+      "copy": "The easy version of a modem watchdog is five lines of bash.\n\nThen your provider has an outage, and those five lines restart your modem every two minutes until morning.\n\nLinkMedic waits 2 hours between restarts and stops at 4 a day. You can change that, but not to 'always'.",
+      "visual_cue": "The safeguards section of the homepage.",
+      "cta": "None"
+    },
+    {
+      "day": 12,
+      "status": "draft",
+      "channel": "youtube",
+      "angle": "Where does this link really go?",
+      "script_id": "lm-redirect-chain",
+      "title": "Where does this link really go?",
+      "copy": "See every stop a link makes before the page opens.\n\ncurl -sIL http://github.com | grep -iE '^(HTTP|location)'",
+      "visual_cue": "Short filmed from script lm-redirect-chain.",
+      "cta": "Check an address: linkmedic.iglustar.io/check"
+    },
+    {
+      "day": 13,
+      "status": "draft",
+      "channel": "x",
+      "angle": "Certificate, scheduled",
+      "copy": "Your certificate has an end date. Your calendar reminder for it has a snooze button.\n\nThis GitHub Action fails the build 21 days before:\n\nuses: eeschimosu/linkmedic@main\n\nhttps://github.com/eeschimosu/linkmedic",
+      "visual_cue": "A failed Action run with the summary open.",
+      "cta": "Add the Action"
+    },
+    {
+      "day": 14,
+      "status": "draft",
+      "channel": "linkedin",
+      "angle": "Small dependencies",
+      "copy": "I gave a small tool one rule: nothing outside Go's standard library.\n\nIt opens TLS connections, reads certificate chains, follows redirects, serves an API, exposes Prometheus metrics and drives a smart plug. The standard library covered all of it.\n\nWhat I get back is a short list of things to worry about. There is no dependency to update on a Friday, and anyone can read the whole program before they let it near their modem's power.\n\nhttps://github.com/eeschimosu/linkmedic",
+      "visual_cue": "The go.mod file, three lines long, full frame.",
+      "cta": "Read the code"
+    },
+    {
+      "day": 15,
+      "status": "draft",
+      "channel": "youtube",
+      "angle": "It's always DNS. Except when it isn't.",
+      "script_id": "lm-dns-or-not",
+      "title": "It's always DNS. Except when it isn't.",
+      "copy": "Ask your own resolver and a public one. If both answer, it is not DNS.\n\ndig +short github.com; dig +short github.com @1.1.1.1",
+      "visual_cue": "Short filmed from script lm-dns-or-not.",
+      "cta": "Check an address: linkmedic.iglustar.io/check"
+    },
+    {
+      "day": 16,
+      "status": "draft",
+      "channel": "x",
+      "angle": "Incomplete chain",
+      "copy": "\"Works on my machine\", certificate edition:\n\nThe server forgets to send the middle certificate. Chrome finds it by itself. curl, your phone app and your CI job don't.\n\nYou only hear about it from the machines.",
+      "visual_cue": "Split screen: the page open in Chrome, an error in curl.",
+      "cta": "None"
+    },
+    {
+      "day": 17,
+      "status": "draft",
+      "channel": "reddit",
+      "angle": "The failure mode, without the product",
+      "community": "r/networking",
+      "title": "Link up, ICMP and DNS fine, no new TCP sessions: how do you detect a CPE that only stops forwarding new flows?",
+      "check_first": "Read the sidebar while signed in. It overrides this plan.",
+      "copy": "I keep seeing a cable modem in bridge mode fail like this:\n\n- Ethernet link stays up and the DHCP lease stays valid\n- ICMP and UDP DNS to public resolvers keep answering with normal latency\n- new TCP sessions get no answer, so nothing over TLS opens\n- power cycling the modem fixes it; restarting the router does not\n\nAn SLA probe on ICMP or DNS stays green, so failover never triggers. I ended up probing with full TLS handshakes to three unrelated providers and only calling it a failure when several rounds in a row are bad.\n\nMy guess is a full or stuck session table in the modem, but I have no visibility into it. [Eduard: keep this line only if it is still your best guess.]\n\nFor those running CPE you don't control: what do you probe with, and how do you keep it from flapping during a real upstream outage?",
+      "visual_cue": "None. Text post.",
+      "cta": "What do you probe with?"
+    },
+    {
+      "day": 18,
+      "status": "draft",
+      "channel": "youtube",
+      "angle": "Which part is slow?",
+      "script_id": "lm-which-part-slow",
+      "title": "Which part is slow?",
+      "copy": "Four numbers. The biggest jump between two of them is the slow part.\n\ncurl -s -o /dev/null -w 'dns %{time_namelookup}\\nconnect %{time_connect}\\ntls %{time_appconnect}\\nfirst byte %{time_starttransfer}\\n' https://github.com",
+      "visual_cue": "Short filmed from script lm-which-part-slow.",
+      "cta": "Check an address: linkmedic.iglustar.io/check"
+    },
+    {
+      "day": 19,
+      "status": "draft",
+      "channel": "x",
+      "angle": "Shelly timer",
+      "copy": "A detail I like: when LinkMedic cuts the modem's power, it doesn't promise to switch it back on.\n\nIt tells the Shelly plug to do that by itself after 30 seconds.\n\nIf the machine running the watchdog dies halfway, the modem still comes back.",
+      "visual_cue": "A Shelly plug on a desk, not connected to a live modem.",
+      "cta": "None"
+    },
+    {
+      "day": 20,
+      "status": "draft",
+      "channel": "youtube",
+      "angle": "Half your internet is broken",
+      "script_id": "lm-ipv6-half",
+      "title": "Half your internet is broken",
+      "copy": "Force IPv4, then force IPv6. If only one answers, you have found the reason some sites hang.\n\ncurl -4 -m 5 -sI https://www.google.com | head -1; curl -6 -m 5 -sI https://www.google.com | head -1",
+      "visual_cue": "Short filmed from script lm-ipv6-half.",
+      "cta": "Check an address: linkmedic.iglustar.io/check"
+    },
+    {
+      "day": 21,
+      "status": "draft",
+      "channel": "x",
+      "angle": "Evidence",
+      "copy": "\"We see no problem on our side.\"\n\nFair. Here is my side: start and end in UTC, link up, ping fine, zero of three connections opened, how long it lasted, what fixed it.\n\nLinkMedic writes that down each time, so you don't have to remember it on the phone.",
+      "visual_cue": "Dossier sample with the SIMULATED SAMPLE badge visible.",
+      "cta": "None"
+    },
+    {
+      "day": 22,
+      "status": "draft",
+      "channel": "youtube",
+      "angle": "The certificate for somebody else",
+      "script_id": "lm-wrong-name",
+      "title": "The certificate for somebody else",
+      "copy": "A star in a certificate covers one level of names. This address has two.\n\necho | openssl s_client -connect wrong.host.badssl.com:443 -servername wrong.host.badssl.com 2>/dev/null | openssl x509 -noout -subject",
+      "visual_cue": "Short filmed from script lm-wrong-name.",
+      "cta": "Check an address: linkmedic.iglustar.io/check"
+    },
+    {
+      "day": 23,
+      "status": "draft",
+      "channel": "x",
+      "angle": "Reading a certificate in a Worker",
+      "copy": "A Cloudflare Worker can fetch a site but won't show you its certificate.\n\nSo the site check opens a raw socket, says hello in TLS 1.2 by hand, and reads the certificates out of the reply before hanging up.\n\nIt never finishes the handshake. It's a little rude.",
+      "visual_cue": "The certificate chain part of a report.",
+      "cta": "Read worker/certificate.ts"
+    },
+    {
+      "day": 24,
+      "status": "draft",
+      "channel": "linkedin",
+      "angle": "Certificate outages",
+      "copy": "Expired certificates still take down sites run by careful people. The renewal is automatic, so nobody looks, and then the automation stops quietly.\n\nA check from outside catches it, because it looks at what visitors get and not at what the renewal job reported.\n\nTwo things worth checking on a schedule: days left, and whether the server sends the full chain. The second one hides well, since browsers often repair it for you.\n\nThere is a free page for a single check, and a GitHub Action for the schedule.\n\nhttps://linkmedic.iglustar.io/check/",
+      "visual_cue": "A report with the certificate row in view.",
+      "cta": "Check your own site"
+    },
+    {
+      "day": 25,
+      "status": "draft",
+      "channel": "youtube",
+      "angle": "You restarted the wrong box",
+      "script_id": "lm-wrong-box",
+      "title": "You restarted the wrong box",
+      "copy": "If the modem in front has frozen, restarting the router does nothing except disconnect you a second time.",
+      "visual_cue": "Short filmed from script lm-wrong-box.",
+      "cta": "Check an address: linkmedic.iglustar.io/check"
+    },
+    {
+      "day": 26,
+      "status": "draft",
+      "channel": "x",
+      "angle": "Badge",
+      "copy": "New in the README drawer: a badge that checks whether your site works, and opens the full report when you click it.\n\nNo account, no key. The address is in the link.\n\nhttps://linkmedic.iglustar.io/check/",
+      "visual_cue": "A README with the badge, then the report it opens.",
+      "cta": "Make a badge"
+    },
+    {
+      "day": 27,
+      "status": "draft",
+      "channel": "x",
+      "angle": "For agents",
+      "copy": "If your coding agent says a site is down, it may be its sandbox.\n\nLinkMedic has an MCP tool, check_site, that looks from outside. The agent gets the redirects, the certificate and the answer as data.\n\nhttps://linkmedic.iglustar.io/mcp",
+      "visual_cue": "An MCP client listing check_site and its result.",
+      "cta": "Add the server"
+    },
+    {
+      "day": 28,
+      "status": "draft",
+      "channel": "reddit",
+      "angle": "A question, no link",
+      "community": "r/homelab",
+      "title": "What was your last \"is it just me?\" and what did it turn out to be?",
+      "check_first": "Read the sidebar while signed in. It overrides this plan.",
+      "copy": "Mine was a modem that kept all its lights on and answered ping, but would not open a single new connection. The router was convinced everything was fine, so the backup line never took over.\n\nI restarted the router twice before I looked at the box in front of it.\n\n[Eduard: change this to what really happened, with the date.]\n\nWhat was yours, and what gave it away?",
+      "visual_cue": "None. Text post.",
+      "cta": "Answer the replies"
+    },
+    {
+      "day": 29,
+      "status": "draft",
+      "channel": "x",
+      "angle": "Dry run",
+      "copy": "Software that can cut the power to things should be boring to install.\n\nLinkMedic starts in dry run. It logs what it would have done and touches nothing. Leave it like that for a week, read the log, then decide.",
+      "visual_cue": "Log lines showing a dry-run decision.",
+      "cta": "Start with dry run"
+    },
+    {
+      "day": 30,
+      "status": "draft",
+      "channel": "linkedin",
+      "angle": "What a month taught me",
+      "copy": "[Eduard: write this one from the real numbers on the day. Suggested frame, delete what does not apply.]\n\nA month ago I put a small open source tool online that answers one question: is it the site, or your line?\n\nWhat people used most: [ ]\nWhat broke first: [ ]\nThe request I did not expect: [ ]\nWhat I am changing: [ ]",
+      "visual_cue": "One real chart or screenshot from the month. No invented numbers.",
+      "cta": "Tell me what to fix next"
+    }
+  ],
+  "video_scripts": [
+    {
+      "id": "lm-ping-lies",
+      "status": "draft",
+      "title": "Ping works. The internet doesn't.",
+      "aspect_ratio": "9:16",
+      "duration_sec": 20,
+      "hook_0_3s": "Ping says you're online. Nothing opens.",
+      "command": "ping -c 2 1.1.1.1; curl -m 5 -sI https://1.1.1.1 | head -1",
+      "audio_bed": "Keyboard and room sound only. No music, so it also works without sound.",
+      "scenes": [
+        {
+          "t_start": 0,
+          "t_end": 3,
+          "visual": "Terminal or browser full screen, large type, the failure already visible.",
+          "caption": "Ping says you're online. Nothing opens.",
+          "sfx": "One key press"
+        },
+        {
+          "t_start": 3,
+          "t_end": 8,
+          "visual": "The five-second check. Two ping replies come back. The curl line returns nothing.",
+          "caption": "5 seconds. One line.",
+          "sfx": "Typing, then Enter"
+        },
+        {
+          "t_start": 8,
+          "t_end": 13,
+          "visual": "Zoom to the part of the screen that answers it.",
+          "caption": "Ping is one small packet. A page needs a full connection.",
+          "sfx": "None"
+        },
+        {
+          "t_start": 13,
+          "t_end": 17,
+          "visual": "Back to full screen, cursor at rest.",
+          "caption": "Test with a connection, not a ping.",
+          "sfx": "None"
+        },
+        {
+          "t_start": 17,
+          "t_end": 20,
+          "visual": "Plain card: LinkMedic mark on white, address below it.",
+          "caption": "Is it the site, or your line?",
+          "sfx": "None"
+        }
+      ],
+      "end_card_cta": "linkmedic.iglustar.io/check",
+      "filming_note": "Needs a line that drops TCP but answers ping. Without a real freeze, block outgoing TCP 443 in the local firewall and put 'simulated' on screen."
+    },
+    {
+      "id": "lm-site-or-line",
+      "status": "draft",
+      "title": "Is it down, or is it me?",
+      "aspect_ratio": "9:16",
+      "duration_sec": 20,
+      "hook_0_3s": "Is the site down, or is it just me?",
+      "command": "open 'https://linkmedic.iglustar.io/check/?url=wrong.host.badssl.com'",
+      "audio_bed": "Keyboard and room sound only. No music, so it also works without sound.",
+      "scenes": [
+        {
+          "t_start": 0,
+          "t_end": 3,
+          "visual": "Terminal or browser full screen, large type, the failure already visible.",
+          "caption": "Is the site down, or is it just me?",
+          "sfx": "One key press"
+        },
+        {
+          "t_start": 3,
+          "t_end": 8,
+          "visual": "The five-second check. The report opens: 'The site has a problem. It is not just you.'",
+          "caption": "5 seconds. One line.",
+          "sfx": "Typing, then Enter"
+        },
+        {
+          "t_start": 8,
+          "t_end": 13,
+          "visual": "Zoom to the part of the screen that answers it.",
+          "caption": "Checked from outside your house. It fails there too.",
+          "sfx": "None"
+        },
+        {
+          "t_start": 13,
+          "t_end": 17,
+          "visual": "Back to full screen, cursor at rest.",
+          "caption": "It's them. Go make coffee.",
+          "sfx": "None"
+        },
+        {
+          "t_start": 17,
+          "t_end": 20,
+          "visual": "Plain card: LinkMedic mark on white, address below it.",
+          "caption": "Is it the site, or your line?",
+          "sfx": "None"
+        }
+      ],
+      "end_card_cta": "linkmedic.iglustar.io/check",
+      "filming_note": "Real screen capture. Run the check once beforehand; the badssl.com test site is sometimes slow."
+    },
+    {
+      "id": "lm-wrong-name",
+      "status": "draft",
+      "title": "The certificate for somebody else",
+      "aspect_ratio": "9:16",
+      "duration_sec": 20,
+      "hook_0_3s": "'Your connection is not private.' But why?",
+      "command": "echo | openssl s_client -connect wrong.host.badssl.com:443 -servername wrong.host.badssl.com 2>/dev/null | openssl x509 -noout -subject",
+      "audio_bed": "Keyboard and room sound only. No music, so it also works without sound.",
+      "scenes": [
+        {
+          "t_start": 0,
+          "t_end": 3,
+          "visual": "Terminal or browser full screen, large type, the failure already visible.",
+          "caption": "'Your connection is not private.' But why?",
+          "sfx": "One key press"
+        },
+        {
+          "t_start": 3,
+          "t_end": 8,
+          "visual": "The five-second check. The subject line shows *.badssl.com, one level short of the address.",
+          "caption": "5 seconds. One line.",
+          "sfx": "Typing, then Enter"
+        },
+        {
+          "t_start": 8,
+          "t_end": 13,
+          "visual": "Zoom to the part of the screen that answers it.",
+          "caption": "A star covers one level. This address has two.",
+          "sfx": "None"
+        },
+        {
+          "t_start": 13,
+          "t_end": 17,
+          "visual": "Back to full screen, cursor at rest.",
+          "caption": "The owner has to add this name to the certificate.",
+          "sfx": "None"
+        },
+        {
+          "t_start": 17,
+          "t_end": 20,
+          "visual": "Plain card: LinkMedic mark on white, address below it.",
+          "caption": "Is it the site, or your line?",
+          "sfx": "None"
+        }
+      ],
+      "end_card_cta": "linkmedic.iglustar.io/check",
+      "filming_note": "Highlight the two dots in wrong.host with a box when the caption lands."
+    },
+    {
+      "id": "lm-expiry-date",
+      "status": "draft",
+      "title": "When does this certificate die?",
+      "aspect_ratio": "9:16",
+      "duration_sec": 20,
+      "hook_0_3s": "This site will break on a date you can look up.",
+      "command": "echo | openssl s_client -connect github.com:443 -servername github.com 2>/dev/null | openssl x509 -noout -enddate",
+      "audio_bed": "Keyboard and room sound only. No music, so it also works without sound.",
+      "scenes": [
+        {
+          "t_start": 0,
+          "t_end": 3,
+          "visual": "Terminal or browser full screen, large type, the failure already visible.",
+          "caption": "This site will break on a date you can look up.",
+          "sfx": "One key press"
+        },
+        {
+          "t_start": 3,
+          "t_end": 8,
+          "visual": "The five-second check. One line comes back: notAfter, with the date.",
+          "caption": "5 seconds. One line.",
+          "sfx": "Typing, then Enter"
+        },
+        {
+          "t_start": 8,
+          "t_end": 13,
+          "visual": "Zoom to the part of the screen that answers it.",
+          "caption": "After that date, every browser shows a warning.",
+          "sfx": "None"
+        },
+        {
+          "t_start": 13,
+          "t_end": 17,
+          "visual": "Back to full screen, cursor at rest.",
+          "caption": "Put it in a scheduled job, not in your head.",
+          "sfx": "None"
+        },
+        {
+          "t_start": 17,
+          "t_end": 20,
+          "visual": "Plain card: LinkMedic mark on white, address below it.",
+          "caption": "Is it the site, or your line?",
+          "sfx": "None"
+        }
+      ],
+      "end_card_cta": "linkmedic.iglustar.io/check",
+      "filming_note": "Film on the day of posting so the date on screen is current."
+    },
+    {
+      "id": "lm-works-in-chrome",
+      "status": "draft",
+      "title": "Works in Chrome, fails in curl",
+      "aspect_ratio": "9:16",
+      "duration_sec": 20,
+      "hook_0_3s": "Opens in Chrome. Fails in your script.",
+      "command": "curl -sS -o /dev/null https://incomplete-chain.badssl.com",
+      "audio_bed": "Keyboard and room sound only. No music, so it also works without sound.",
+      "scenes": [
+        {
+          "t_start": 0,
+          "t_end": 3,
+          "visual": "Terminal or browser full screen, large type, the failure already visible.",
+          "caption": "Opens in Chrome. Fails in your script.",
+          "sfx": "One key press"
+        },
+        {
+          "t_start": 3,
+          "t_end": 8,
+          "visual": "The five-second check. Split screen: the page is open in Chrome, curl prints a certificate error.",
+          "caption": "5 seconds. One line.",
+          "sfx": "Typing, then Enter"
+        },
+        {
+          "t_start": 8,
+          "t_end": 13,
+          "visual": "Zoom to the part of the screen that answers it.",
+          "caption": "The server left out a certificate in the middle. Chrome fetches it. curl may not.",
+          "sfx": "None"
+        },
+        {
+          "t_start": 13,
+          "t_end": 17,
+          "visual": "Back to full screen, cursor at rest.",
+          "caption": "Fix it on the server: send the full chain.",
+          "sfx": "None"
+        },
+        {
+          "t_start": 17,
+          "t_end": 20,
+          "visual": "Plain card: LinkMedic mark on white, address below it.",
+          "caption": "Is it the site, or your line?",
+          "sfx": "None"
+        }
+      ],
+      "end_card_cta": "linkmedic.iglustar.io/check",
+      "filming_note": "curl on a Mac may accept it because it uses the system's certificate cache. Film on Linux or in a container."
+    },
+    {
+      "id": "lm-redirect-chain",
+      "status": "draft",
+      "title": "Where does this link really go?",
+      "aspect_ratio": "9:16",
+      "duration_sec": 20,
+      "hook_0_3s": "One click. How many stops?",
+      "command": "curl -sIL http://github.com | grep -iE '^(HTTP|location)'",
+      "audio_bed": "Keyboard and room sound only. No music, so it also works without sound.",
+      "scenes": [
+        {
+          "t_start": 0,
+          "t_end": 3,
+          "visual": "Terminal or browser full screen, large type, the failure already visible.",
+          "caption": "One click. How many stops?",
+          "sfx": "One key press"
+        },
+        {
+          "t_start": 3,
+          "t_end": 8,
+          "visual": "The five-second check. A 301, a location line, then a 200.",
+          "caption": "5 seconds. One line.",
+          "sfx": "Typing, then Enter"
+        },
+        {
+          "t_start": 8,
+          "t_end": 13,
+          "visual": "Zoom to the part of the screen that answers it.",
+          "caption": "Each stop costs a round trip before the page starts.",
+          "sfx": "None"
+        },
+        {
+          "t_start": 13,
+          "t_end": 17,
+          "visual": "Back to full screen, cursor at rest.",
+          "caption": "More than two? Point the first one straight at the last.",
+          "sfx": "None"
+        },
+        {
+          "t_start": 17,
+          "t_end": 20,
+          "visual": "Plain card: LinkMedic mark on white, address below it.",
+          "caption": "Is it the site, or your line?",
+          "sfx": "None"
+        }
+      ],
+      "end_card_cta": "linkmedic.iglustar.io/check",
+      "filming_note": "Then show the same address on the /check/ page: the bars line up like stairs."
+    },
+    {
+      "id": "lm-dns-or-not",
+      "status": "draft",
+      "title": "It's always DNS. Except when it isn't.",
+      "aspect_ratio": "9:16",
+      "duration_sec": 20,
+      "hook_0_3s": "It's always DNS. Let's check in five seconds.",
+      "command": "dig +short github.com; dig +short github.com @1.1.1.1",
+      "audio_bed": "Keyboard and room sound only. No music, so it also works without sound.",
+      "scenes": [
+        {
+          "t_start": 0,
+          "t_end": 3,
+          "visual": "Terminal or browser full screen, large type, the failure already visible.",
+          "caption": "It's always DNS. Let's check in five seconds.",
+          "sfx": "One key press"
+        },
+        {
+          "t_start": 3,
+          "t_end": 8,
+          "visual": "The five-second check. Both commands print an address.",
+          "caption": "5 seconds. One line.",
+          "sfx": "Typing, then Enter"
+        },
+        {
+          "t_start": 8,
+          "t_end": 13,
+          "visual": "Zoom to the part of the screen that answers it.",
+          "caption": "Your own resolver and a public one both answer. It is not DNS.",
+          "sfx": "None"
+        },
+        {
+          "t_start": 13,
+          "t_end": 17,
+          "visual": "Back to full screen, cursor at rest.",
+          "caption": "Only the second one answers? Then it is your DNS.",
+          "sfx": "None"
+        },
+        {
+          "t_start": 17,
+          "t_end": 20,
+          "visual": "Plain card: LinkMedic mark on white, address below it.",
+          "caption": "Is it the site, or your line?",
+          "sfx": "None"
+        }
+      ],
+      "end_card_cta": "linkmedic.iglustar.io/check",
+      "filming_note": "Film both endings. For the failing one, set a dead resolver for the first command and say so on screen."
+    },
+    {
+      "id": "lm-ipv6-half",
+      "status": "draft",
+      "title": "Half your internet is broken",
+      "aspect_ratio": "9:16",
+      "duration_sec": 20,
+      "hook_0_3s": "Some sites open. Some hang. Same Wi-Fi.",
+      "command": "curl -4 -m 5 -sI https://www.google.com | head -1; curl -6 -m 5 -sI https://www.google.com | head -1",
+      "audio_bed": "Keyboard and room sound only. No music, so it also works without sound.",
+      "scenes": [
+        {
+          "t_start": 0,
+          "t_end": 3,
+          "visual": "Terminal or browser full screen, large type, the failure already visible.",
+          "caption": "Some sites open. Some hang. Same Wi-Fi.",
+          "sfx": "One key press"
+        },
+        {
+          "t_start": 3,
+          "t_end": 8,
+          "visual": "The five-second check. The first line answers 200. The second returns nothing.",
+          "caption": "5 seconds. One line.",
+          "sfx": "Typing, then Enter"
+        },
+        {
+          "t_start": 8,
+          "t_end": 13,
+          "visual": "Zoom to the part of the screen that answers it.",
+          "caption": "IPv4 works, IPv6 doesn't. Sites that offer both can stall.",
+          "sfx": "None"
+        },
+        {
+          "t_start": 13,
+          "t_end": 17,
+          "visual": "Back to full screen, cursor at rest.",
+          "caption": "Restart the modem, or switch IPv6 off until it is fixed.",
+          "sfx": "None"
+        },
+        {
+          "t_start": 17,
+          "t_end": 20,
+          "visual": "Plain card: LinkMedic mark on white, address below it.",
+          "caption": "Is it the site, or your line?",
+          "sfx": "None"
+        }
+      ],
+      "end_card_cta": "linkmedic.iglustar.io/check",
+      "filming_note": "Needs a network without working IPv6. A phone hotspot often does it."
+    },
+    {
+      "id": "lm-wrong-box",
+      "status": "draft",
+      "title": "You restarted the wrong box",
+      "aspect_ratio": "9:16",
+      "duration_sec": 20,
+      "hook_0_3s": "You restarted the router. Still broken.",
+      "command": "linkmedicd --sim-mode --dry-run",
+      "audio_bed": "Keyboard and room sound only. No music, so it also works without sound.",
+      "scenes": [
+        {
+          "t_start": 0,
+          "t_end": 3,
+          "visual": "Terminal or browser full screen, large type, the failure already visible.",
+          "caption": "You restarted the router. Still broken.",
+          "sfx": "One key press"
+        },
+        {
+          "t_start": 3,
+          "t_end": 8,
+          "visual": "The five-second check. LinkMedic site chart, 'Router alone' selected: router line green, real connections red.",
+          "caption": "5 seconds. Two traces.",
+          "sfx": "Typing, then Enter"
+        },
+        {
+          "t_start": 8,
+          "t_end": 13,
+          "visual": "Zoom to the part of the screen that answers it.",
+          "caption": "The router was fine. The modem in front of it froze with its lights on.",
+          "sfx": "None"
+        },
+        {
+          "t_start": 13,
+          "t_end": 17,
+          "visual": "Back to full screen, cursor at rest.",
+          "caption": "Power off the modem for 30 seconds. Leave the router alone.",
+          "sfx": "None"
+        },
+        {
+          "t_start": 17,
+          "t_end": 20,
+          "visual": "Plain card: LinkMedic mark on white, address below it.",
+          "caption": "Is it the site, or your line?",
+          "sfx": "None"
+        }
+      ],
+      "end_card_cta": "linkmedic.iglustar.io/check",
+      "filming_note": "Keep the word 'Simulation' visible on the chart. Then film a hand pulling the modem's plug, nothing staged as an outage."
+    },
+    {
+      "id": "lm-which-part-slow",
+      "status": "draft",
+      "title": "Which part is slow?",
+      "aspect_ratio": "9:16",
+      "duration_sec": 20,
+      "hook_0_3s": "'The site is slow.' Which part of it?",
+      "command": "curl -s -o /dev/null -w 'dns %{time_namelookup}\\nconnect %{time_connect}\\ntls %{time_appconnect}\\nfirst byte %{time_starttransfer}\\n' https://github.com",
+      "audio_bed": "Keyboard and room sound only. No music, so it also works without sound.",
+      "scenes": [
+        {
+          "t_start": 0,
+          "t_end": 3,
+          "visual": "Terminal or browser full screen, large type, the failure already visible.",
+          "caption": "'The site is slow.' Which part of it?",
+          "sfx": "One key press"
+        },
+        {
+          "t_start": 3,
+          "t_end": 8,
+          "visual": "The five-second check. Four numbers, each one larger than the last.",
+          "caption": "5 seconds. One line.",
+          "sfx": "Typing, then Enter"
+        },
+        {
+          "t_start": 8,
+          "t_end": 13,
+          "visual": "Zoom to the part of the screen that answers it.",
+          "caption": "The biggest jump between two lines is your slow part.",
+          "sfx": "None"
+        },
+        {
+          "t_start": 13,
+          "t_end": 17,
+          "visual": "Back to full screen, cursor at rest.",
+          "caption": "Early jump: network. Last jump: their server.",
+          "sfx": "None"
+        },
+        {
+          "t_start": 17,
+          "t_end": 20,
+          "visual": "Plain card: LinkMedic mark on white, address below it.",
+          "caption": "Is it the site, or your line?",
+          "sfx": "None"
+        }
+      ],
+      "end_card_cta": "linkmedic.iglustar.io/check",
+      "filming_note": "Draw a bracket on the biggest jump. It will differ on every take, so caption it after filming."
+    }
+  ]
+}

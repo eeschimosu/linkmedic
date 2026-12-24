@@ -311,7 +311,7 @@ export default function FreezeRecorder() {
         <Lead
           id="router"
           name="Router reports"
-          note={mode === "router" ? "1 beat = 3 checks" : undefined}
+          note={mode === "router" ? "Simulation, 1 beat = 3 checks" : "Simulation"}
           className="h-[90px] sm:h-[100px] lg:h-[120px]"
           playhead={playhead}
         >

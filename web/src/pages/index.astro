@@ -33,6 +33,29 @@ const { safeguards, setup } = COPY;
       <div class="mt-7 sm:mt-9">
         <FreezeRecorder client:load />
       </div>
+      <form
+        action="/check/"
+        class="mt-7 flex flex-col sm:flex-row sm:items-center sm:justify-end gap-x-4 gap-y-2.5"
+      >
+        <label for="quick-check" class="font-semibold">
+          {COPY.check.teaser}
+        </label>
+        <div class="flex gap-2.5">
+          <input
+            id="quick-check"
+            name="url"
+            required
+            class="field flex-1 min-w-0 sm:w-[17rem]"
+            inputmode="url"
+            autocapitalize="none"
+            spellcheck="false"
+            placeholder="example.com"
+          />
+          <button type="submit" class="btn btn-quiet min-h-[52px]!">
+            {COPY.check.button}
+          </button>
+        </div>
+      </form>
     </section>
 
     <HowItWorks />

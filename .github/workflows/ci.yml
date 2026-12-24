@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   daemon-go:
     name: Go Watchdog Daemon (Tests & Build)
@@ -13,17 +16,35 @@ jobs:
       run:
         working-directory: daemon
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
-          go-version: '1.25'
-          check-latest: true
+          go-version-file: daemon/go.mod
+          cache: false
       - name: Vet & Race Tests (Anti-Boot-Loop Proof)
         run: |
           go vet ./...
           go test -race -v ./...
       - name: Build Static Binary
         run: CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o bin/linkmedicd ./cmd/linkmedicd
+
+  check-action:
+    name: Site check action (runs action.yml from this commit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Healthy site passes
+        uses: ./
+        with:
+          urls: https://github.com
+      - name: Broken certificate fails
+        id: broken
+        continue-on-error: true
+        uses: ./
+        with:
+          urls: https://wrong.host.badssl.com
+      - name: The broken site must have failed the step
+        run: test "${{ steps.broken.outcome }}" = failure
 
   web-astro:
     name: Astro 5 Landing Page (Lint, Typecheck, Build)
@@ -32,11 +53,11 @@ jobs:
       run:
         working-directory: web
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
         with:
-          version: 12
-      - uses: actions/setup-node@v4
+          package_json_file: web/package.json
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: pnpm
@@ -52,7 +73,7 @@ jobs:
     name: Swift 6 Core & Apple Builds (macOS)
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Swift 6 Package Tests (LinkMedicKit + CoreGraphics PDF)
         working-directory: apple/LinkMedicKit
         run: swift test

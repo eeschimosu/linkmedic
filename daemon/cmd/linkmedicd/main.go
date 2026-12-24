@@ -24,9 +24,13 @@ import (
 	"github.com/eeschimosu/linkmedic/daemon/internal/unifi"
 )
 
-const version = "0.2.0"
+const version = "0.3.0"
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "check" {
+		os.Exit(runCheck(os.Args[2:], os.Stdout, os.Stderr))
+	}
+
 	var (
 		configPath = flag.String("config", "", "Path to linkmedic JSON config file")
 		listenAddr = flag.String("listen", "", "Override local HTTP API listen address (default 127.0.0.1:8742)")
@@ -36,6 +40,15 @@ func main() {
 		once       = flag.Bool("once", false, "Execute a single probe tick, print JSON decision, and exit")
 		showVer    = flag.Bool("version", false, "Print version and exit")
 	)
+	flag.Usage = func() {
+		fmt.Fprint(flag.CommandLine.Output(), `Usage:
+  linkmedicd [flags]              Run the watchdog
+  linkmedicd check <address> ...  Is it the site, or your line?
+
+Flags:
+`)
+		flag.PrintDefaults()
+	}
 	flag.Parse()
 
 	if flag.NArg() > 0 {

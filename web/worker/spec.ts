@@ -81,6 +81,23 @@ export const MCP_TOOLS = [
       },
     },
   },
+  {
+    name: "check_site",
+    description:
+      "Check whether a public website works, from Cloudflare's network: name lookup, every redirect, certificate chain and expiry, HTTP status and HSTS. Use it to tell a broken site from a broken local connection.",
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["url"],
+      properties: {
+        url: {
+          type: "string",
+          maxLength: 2000,
+          description: "A public web address, such as example.com.",
+        },
+      },
+    },
+  },
 ] as const;
 
 export function buildMcpDiscoveryDoc(siteUrl = DEFAULT_SITE_URL) {
@@ -88,9 +105,9 @@ export function buildMcpDiscoveryDoc(siteUrl = DEFAULT_SITE_URL) {
   return {
     mcpVersion: "2025-03-26",
     name: "linkmedic-mcp",
-    version: "0.2.0",
+    version: "0.3.0",
     description:
-      "Read-only Streamable HTTP MCP server for LinkMedic silent ISP-freeze failover simulation, hysteresis safety validation, and ISP escalation dossier generation. Zero real hardware mutations.",
+      "Read-only Streamable HTTP MCP server for LinkMedic: live site checks, silent ISP-freeze failover simulation, hysteresis safety validation, and ISP escalation dossier generation. Zero real hardware mutations.",
     transport: {
       type: "streamable-http",
       endpoint: `${base}/mcp`,
@@ -118,7 +135,7 @@ export function buildOpenApiDoc(siteUrl = DEFAULT_SITE_URL) {
     openapi: "3.1.0",
     info: {
       title: "LinkMedic Watchdog & Failover Simulator API",
-      version: "0.2.0",
+      version: "0.3.0",
       summary:
         "Silent ISP-freeze watchdog daemon REST API and public read-only edge failover simulator",
       description: `Documents both the public read-only failover simulation endpoints hosted on ${base} and the local LAN/Tailnet Go daemon (linkmedicd) REST API.`,
@@ -148,10 +165,38 @@ export function buildOpenApiDoc(siteUrl = DEFAULT_SITE_URL) {
       },
       schemas: {
         SimulateRequest: MCP_TOOLS[0].inputSchema,
+        CheckReport: {
+          type: "object",
+          required: ["target", "checked_at", "vantage", "verdict", "headline", "checks", "hops"],
+          properties: {
+            target: { type: "string" },
+            checked_at: { type: "string", format: "date-time" },
+            vantage: { type: "string", example: "Cloudflare BRU" },
+            verdict: { type: "string", enum: ["ok", "warn", "fail"] },
+            headline: { type: "string" },
+            checks: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: {
+                  id: {
+                    type: "string",
+                    enum: ["dns", "redirects", "certificate", "answer", "hsts"],
+                  },
+                  label: { type: "string" },
+                  level: { type: "string", enum: ["ok", "info", "warn", "fail"] },
+                  detail: { type: "string" },
+                },
+              },
+            },
+            dns: { type: "object" },
+            hops: { type: "array", items: { type: "object" } },
+          },
+        },
         StatusResponse: {
           type: "object",
           properties: {
-            version: { type: "string", example: "0.2.0" },
+            version: { type: "string", example: "0.3.0" },
             site_name: { type: "string", example: "Home Primary" },
             sim_mode: { type: "boolean" },
             plug_name: { type: "string" },
@@ -225,6 +270,43 @@ export function buildOpenApiDoc(siteUrl = DEFAULT_SITE_URL) {
             "400": { description: "Invalid JSON request body" },
             "429": { description: "Rate limit exceeded" },
           },
+        },
+      },
+      "/api/v1/check": {
+        servers: [{ url: base, description: "Public site check, run from Cloudflare's network" }],
+        get: {
+          operationId: "checkSite",
+          summary: "Name lookup, redirects, certificate chain and answer of a public website",
+          description:
+            "Reports have the same shape as `linkmedicd check --json`. A report is reused for 60 seconds; 20 checks per minute per visitor. Private names, IP addresses and non-standard ports are refused.",
+          parameters: [
+            {
+              name: "url",
+              in: "query",
+              required: true,
+              schema: { type: "string", maxLength: 2000 },
+              example: "https://example.com",
+            },
+          ],
+          responses: {
+            "200": {
+              description: "The report, also when the site is broken",
+              content: {
+                "application/json": { schema: { $ref: "#/components/schemas/CheckReport" } },
+              },
+            },
+            "400": { description: "Not a public web address" },
+            "429": { description: "Rate limit exceeded" },
+          },
+        },
+      },
+      "/api/v1/badge.svg": {
+        servers: [{ url: base, description: "Public site check, run from Cloudflare's network" }],
+        get: {
+          operationId: "checkBadge",
+          summary: "The same check as an SVG badge for a README",
+          parameters: [{ name: "url", in: "query", required: true, schema: { type: "string" } }],
+          responses: { "200": { description: "SVG badge, cached for 10 minutes" } },
         },
       },
       "/mcp": {
@@ -422,6 +504,12 @@ export function buildSitemapXml(siteUrl = DEFAULT_SITE_URL): string {
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>${base}/check/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>${base}/privacy/</loc>
     <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
@@ -464,10 +552,12 @@ LinkMedic detects silent bridge-mode cable and fiber modem freezes where physica
 
 - Web Home & Interactive Scroll Telemetry: ${base}/
 - OpenAPI 3.1 Specification: ${base}/openapi.json (alias: ${base}/api/openapi.json)
+- Site Check ("is it the site, or your line?"): ${base}/check/ (JSON: GET ${base}/api/v1/check?url=example.com, badge: GET ${base}/api/v1/badge.svg?url=example.com)
+- Same check from your own connection: \`linkmedicd check example.com\` (Go), or as a GitHub Action: \`uses: eeschimosu/linkmedic@main\`
 - Public Read-Only Failover Simulator API: POST ${base}/api/v1/simulate
 - Streamable HTTP MCP Endpoint (JSON-RPC 2.0): POST ${base}/mcp
 - MCP Server Discovery: ${base}/.well-known/mcp.json
-- WebMCP Browser Tools (\`navigator.modelContext\`): \`simulate_wan_outage\`, \`generate_isp_escalation_dossier\`
+- WebMCP Browser Tools (\`navigator.modelContext\`): \`simulate_wan_outage\`, \`generate_isp_escalation_dossier\`, \`check_site\`
 - iOS TestFlight App ID: 6850350380
 - Source Code (MIT Daemon + Swift 6 App): https://github.com/eeschimosu/linkmedic
 `;

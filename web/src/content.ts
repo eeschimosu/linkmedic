@@ -12,12 +12,20 @@ export const COPY = {
     { label: "App", href: "#app" },
     { label: "Safeguards", href: "#safeguards" },
     { label: "Evidence", href: "#evidence" },
+    { label: "Check a site", href: "/check/" },
   ],
   hero: {
     line1: "Your router says online.",
     line2: "Your modem froze.",
     lede: "LinkMedic tests real connections every minute. When the modem locks up with every light still green, it restarts it through a smart plug and moves you to your backup line.",
     cta: "Set it up",
+  },
+  check: {
+    metaTitle: "Is it the site, or your line? Site check by LinkMedic",
+    title: "Is it the site, or your line?",
+    lede: "Enter an address that will not open. LinkMedic tries it from Cloudflare's network: name lookup, every redirect, the certificate and the answer. If it works there, look at your own side.",
+    teaser: "Something not opening right now?",
+    button: "Check it",
   },
   how: {
     title: "Where the connection stops",

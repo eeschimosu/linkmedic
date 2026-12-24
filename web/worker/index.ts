@@ -1,3 +1,13 @@
+import { ChainUnreadable, readChain, type RawSocket } from "./certificate.ts";
+import {
+  BADGE_TEXT,
+  BadTarget,
+  buildBadge,
+  checkSite,
+  parseTarget,
+  type CheckDeps,
+  type Report,
+} from "./check.ts";
 import {
   buildLlmsTxt,
   buildMcpDiscoveryDoc,
@@ -13,8 +23,13 @@ import {
   validateWatchdogHysteresis,
 } from "./tools.ts";
 
+interface RateLimiter {
+  limit: (options: { key: string }) => Promise<{ success: boolean }>;
+}
+
 export interface Env {
   SITE_URL?: string;
+  CHECK_LIMIT?: RateLimiter;
   ASSETS?: {
     fetch: (request: Request) => Promise<Response>;
   };
@@ -32,6 +47,64 @@ const BASE_SECURITY_HEADERS: Record<string, string> = {
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
 };
+
+const CHECK_CACHE_SECONDS = 60;
+const CHECKS_PER_MINUTE = 20;
+
+const liveChecks: Omit<CheckDeps, "vantage"> = {
+  fetch: (url, init) => fetch(url, init),
+  now: () => new Date(),
+  readChain: async (host, address) => {
+    const { connect } = await import("cloudflare:sockets");
+    const socket: RawSocket = connect({
+      hostname: address.includes(":") ? `[${address}]` : address,
+      port: 443,
+    });
+    try {
+      return await readChain(socket, host);
+    } catch (err) {
+      throw err instanceof ChainUnreadable
+        ? err
+        : new ChainUnreadable("the server cannot be reached directly");
+    }
+  },
+};
+
+class RateLimited extends Error {}
+
+/** One report per address per minute, so nobody can use this to hammer someone else's site. */
+async function runCheck(
+  rawUrl: string,
+  request: Request,
+  env?: Env,
+  deps: Omit<CheckDeps, "vantage"> = liveChecks,
+): Promise<Report> {
+  const target = parseTarget(rawUrl);
+  const cache =
+    typeof caches === "undefined" ? null : (caches as unknown as { default: Cache }).default;
+  const cacheKey = `${normalizeSiteUrl(env?.SITE_URL)}/__check/${encodeURIComponent(target.href)}`;
+  const hit = await cache?.match(cacheKey);
+  if (hit) return (await hit.json()) as Report;
+
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  if (!checkRateLimit(request, CHECKS_PER_MINUTE, "check:").allowed) throw new RateLimited();
+  for (const key of [`ip:${ip}`, `host:${target.hostname}`]) {
+    if (env?.CHECK_LIMIT && !(await env.CHECK_LIMIT.limit({ key })).success) {
+      throw new RateLimited();
+    }
+  }
+
+  const colo = (request as Request & { cf?: { colo?: string } }).cf?.colo;
+  const report = await checkSite(target, {
+    ...deps,
+    vantage: colo ? `Cloudflare ${colo}` : "Cloudflare",
+  });
+  await cache?.put(
+    cacheKey,
+    Response.json(report, { headers: { "Cache-Control": `max-age=${CHECK_CACHE_SECONDS}` } }),
+  );
+  return report;
+}
 
 function jsonResponse(
   body: unknown,
@@ -71,11 +144,13 @@ export function resetRateLimiterForTests(): void {
 function checkRateLimit(
   request: Request,
   maxRequests = RATE_MAX_REQUESTS,
+  scope = "",
 ): { allowed: boolean; retryAfterS: number } {
   const ip =
-    request.headers.get("CF-Connecting-IP") ||
-    request.headers.get("X-Forwarded-For")?.split(",")[0]?.trim() ||
-    "unknown";
+    scope +
+    (request.headers.get("CF-Connecting-IP") ||
+      request.headers.get("X-Forwarded-For")?.split(",")[0]?.trim() ||
+      "unknown");
   const now = Date.now();
   const bucket = rateBuckets.get(ip);
 
@@ -126,10 +201,14 @@ function isPlainObject(val: unknown): val is Record<string, unknown> {
   return val !== null && typeof val === "object" && !Array.isArray(val);
 }
 
-function evaluateRpcItem(raw: unknown): {
+async function evaluateRpcItem(
+  raw: unknown,
+  request: Request,
+  env?: Env,
+): Promise<{
   payload: Record<string, unknown> | null;
   httpStatus: number;
-} {
+}> {
   if (!isPlainObject(raw)) {
     return {
       payload: {
@@ -183,9 +262,9 @@ function evaluateRpcItem(raw: unknown): {
           result: {
             protocolVersion: "2025-03-26",
             capabilities: { tools: { listChanged: false } },
-            serverInfo: { name: "linkmedic-mcp", version: "0.2.0" },
+            serverInfo: { name: "linkmedic-mcp", version: "0.3.0" },
             instructions:
-              "Read-only LinkMedic failover simulation, hysteresis validation, and ISP escalation dossier tools. Zero real hardware mutations.",
+              "Read-only LinkMedic tools: check whether a public site works, simulate a modem freeze, validate watchdog settings, and draft an ISP escalation dossier. Zero real hardware mutations.",
           },
         },
       };
@@ -212,6 +291,26 @@ function evaluateRpcItem(raw: unknown): {
 
       let resultData: unknown;
       switch (params.name) {
+        case "check_site":
+          try {
+            resultData = await runCheck(String(toolArgs.url ?? ""), request, env);
+          } catch (err) {
+            const text =
+              err instanceof BadTarget
+                ? err.message
+                : err instanceof RateLimited
+                  ? "Too many checks. Try again in a minute."
+                  : "The check could not finish.";
+            return {
+              httpStatus: 200,
+              payload: {
+                jsonrpc: "2.0",
+                id,
+                result: { content: [{ type: "text", text }], isError: true },
+              },
+            };
+          }
+          break;
         case "simulate_wan_outage":
           resultData = simulateWanOutage(toolArgs);
           break;
@@ -258,7 +357,7 @@ function evaluateRpcItem(raw: unknown): {
   }
 }
 
-async function handleMcp(request: Request, siteUrl: string): Promise<Response> {
+async function handleMcp(request: Request, siteUrl: string, env?: Env): Promise<Response> {
   if (request.method === "OPTIONS") {
     return new Response(null, {
       status: 204,
@@ -338,7 +437,7 @@ async function handleMcp(request: Request, siteUrl: string): Promise<Response> {
     }
     const replies: Record<string, unknown>[] = [];
     for (const item of parsed) {
-      const res = evaluateRpcItem(item);
+      const res = await evaluateRpcItem(item, request, env);
       if (res.payload !== null) replies.push(res.payload);
     }
     if (replies.length === 0) {
@@ -350,7 +449,7 @@ async function handleMcp(request: Request, siteUrl: string): Promise<Response> {
     return jsonResponse(replies, 200, MCP_HEADERS);
   }
 
-  const single = evaluateRpcItem(parsed);
+  const single = await evaluateRpcItem(parsed, request, env);
   if (single.payload === null) {
     return new Response(null, {
       status: 202,
@@ -406,13 +505,66 @@ async function handleSimulateApi(request: Request): Promise<Response> {
   return jsonResponse(simulateWanOutage(parsed), 200, { "Access-Control-Allow-Origin": "*" });
 }
 
+export async function handleCheckApi(
+  request: Request,
+  env?: Env,
+  deps?: Omit<CheckDeps, "vantage">,
+): Promise<Response> {
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return jsonResponse({ error: "Method not allowed; use GET /api/v1/check?url=" }, 405, {
+      Allow: "GET, HEAD",
+    });
+  }
+  const cors = { "Access-Control-Allow-Origin": "*" };
+  try {
+    const url = new URL(request.url).searchParams.get("url") ?? "";
+    return jsonResponse(await runCheck(url, request, env, deps), 200, cors);
+  } catch (err) {
+    if (err instanceof BadTarget) return jsonResponse({ error: err.message }, 400, cors);
+    if (err instanceof RateLimited) {
+      return jsonResponse({ error: "Too many checks. Try again in a minute." }, 429, {
+        ...cors,
+        "Retry-After": "60",
+      });
+    }
+    console.error("check failed", err);
+    return jsonResponse({ error: "The check could not finish. Try again." }, 500, cors);
+  }
+}
+
+export async function handleBadge(
+  request: Request,
+  env?: Env,
+  deps?: Omit<CheckDeps, "vantage">,
+): Promise<Response> {
+  const raw = new URL(request.url).searchParams.get("url") ?? "";
+  let svg: string;
+  let maxAge = 600;
+  try {
+    const report = await runCheck(raw, request, env, deps);
+    svg = buildBadge(new URL(report.target).host, report.verdict, BADGE_TEXT[report.verdict]);
+  } catch (err) {
+    maxAge = 60;
+    svg = buildBadge("site check", "info", err instanceof BadTarget ? "no address" : "unknown");
+  }
+  // An SVG opened as a page can run scripts; this policy leaves it nothing to run.
+  return new Response(svg, {
+    headers: {
+      "Content-Type": "image/svg+xml; charset=utf-8",
+      "Cache-Control": `public, max-age=${maxAge}`,
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+      ...BASE_SECURITY_HEADERS,
+    },
+  });
+}
+
 export async function handleRequest(request: Request, env?: Env): Promise<Response> {
   const url = new URL(request.url);
   const path = url.pathname;
   const siteUrl = normalizeSiteUrl(env?.SITE_URL);
 
   if (path === "/mcp") {
-    return handleMcp(request, siteUrl);
+    return handleMcp(request, siteUrl, env);
   }
 
   if (path === "/robots.txt") {
@@ -449,6 +601,14 @@ export async function handleRequest(request: Request, env?: Env): Promise<Respon
 
   if (path === "/api/v1/simulate") {
     return handleSimulateApi(request);
+  }
+
+  if (path === "/api/v1/check") {
+    return handleCheckApi(request, env);
+  }
+
+  if (path === "/api/v1/badge.svg") {
+    return handleBadge(request, env);
   }
 
   if (path.startsWith("/api/")) {

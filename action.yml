@@ -1,0 +1,40 @@
+name: LinkMedic site check
+description: Fail the build when a site stops answering, loops on redirects or its certificate is about to expire.
+author: eeschimosu
+branding:
+  icon: activity
+  color: blue
+
+inputs:
+  urls:
+    description: Addresses to check, separated by spaces or new lines.
+    required: true
+  warn-days:
+    description: Warn when a certificate has fewer days left.
+    default: "21"
+  fail-on:
+    description: "Fail the step on: fail, warn or never."
+    default: fail
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@v7
+      with:
+        go-version-file: ${{ github.action_path }}/daemon/go.mod
+        cache: false
+    - name: Build linkmedicd
+      shell: bash
+      working-directory: ${{ github.action_path }}/daemon
+      run: CGO_ENABLED=0 go build -trimpath -o "$RUNNER_TEMP/linkmedicd" ./cmd/linkmedicd
+    - name: Check
+      shell: bash
+      env:
+        URLS: ${{ inputs.urls }}
+        WARN_DAYS: ${{ inputs.warn-days }}
+        FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        read -r -d '' -a targets <<< "$URLS" || true
+        "$RUNNER_TEMP/linkmedicd" check --skip-line \
+          --warn-days "$WARN_DAYS" --fail-on "$FAIL_ON" \
+          --summary "$GITHUB_STEP_SUMMARY" -- "${targets[@]}"

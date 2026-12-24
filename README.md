@@ -23,6 +23,50 @@ LinkMedic automates detection, proves the freeze independently of router health 
 
 ---
 
+## Is It the Site, or Your Line?
+
+When one address will not open, the question is which side is broken. LinkMedic answers it from both ends.
+
+**From your side**, with the same binary as the watchdog. It never touches a smart plug:
+
+```bash
+go run github.com/eeschimosu/linkmedic/daemon/cmd/linkmedicd@main check example.com
+```
+
+```text
+https://wrong.host.badssl.com/
+It is the site. Your line opens other connections normally.
+
+  ok    Name lookup  1 address in 83 ms.
+  ok    Redirects    None.
+  FAIL  Certificate  Certificate is valid for *.badssl.com, badssl.com, not wrong.host.badssl.com.
+  FAIL  Answer       The connection stops at the certificate.
+  ok    Your line    3 of 3 reference servers answer, names resolve.
+```
+
+Add `--json` or `--markdown` for other output, `--warn-days 30` to be warned earlier about certificates, and `--fail-on warn` for stricter exit codes (0 fine, 1 problem, 2 wrong usage).
+
+**From outside**, on [linkmedic.iglustar.io/check](https://linkmedic.iglustar.io/check/): the same report from Cloudflare's network, with a link and an image you can share. Also as `GET /api/v1/check?url=example.com` and as the `check_site` MCP tool.
+
+**On a schedule**, as a GitHub Action:
+
+```yaml
+- uses: eeschimosu/linkmedic@main
+  with:
+    urls: |
+      https://example.com/
+    warn-days: "21"
+    fail-on: warn
+```
+
+**In a README**, as a badge:
+
+```markdown
+[![Site check](https://linkmedic.iglustar.io/api/v1/badge.svg?url=example.com)](https://linkmedic.iglustar.io/check/?url=example.com)
+```
+
+---
+
 ## Architecture
 
 ```text
@@ -180,7 +224,8 @@ xcodebuild -project LinkMedic.xcodeproj -scheme LinkMedic-iOS -destination 'gene
 | [`daemon/`](daemon/) | Watchdog daemon, multi-endpoint TCP/TLS prober, UniFi reader, smart-plug drivers, anti-boot-loop FSM, simulator, Prometheus `/metrics`, REST + SSE API | Go (zero external dependencies), Docker, systemd |
 | [`apple/`](apple/) | Universal iOS & macOS Menu Bar app + `LinkMedicKit` CoreGraphics ISP Escalation PDF generator | Swift 6, SwiftUI, PDFKit |
 | [`web/`](web/) | Interactive chart-recorder site (Light-by-default + Dark toggle), OpenAPI 3.1 (`/openapi.json`), WebMCP, and read-only Streamable HTTP MCP Worker (`/mcp`) | Astro 5, React 19, Tailwind v4, Cloudflare Workers |
-| [`docs/`](docs/) | [Architecture](docs/ARCHITECTURE.md), [Brand & Icon Spec](docs/BRAND-AND-ICON.md), [Domain & Cloudflare Routing](docs/DOMAIN-AND-CF.md), [GTM & App Store Plan](docs/GTM-AND-APPSTORE.md), [QA Reviews](docs/QA-HUMAN-ROLE-REVIEWS.md) | Markdown |
+| [`packaging/`](packaging/) | Draft Homebrew formula, not published yet | Ruby |
+| [`docs/`](docs/) | [Architecture](docs/ARCHITECTURE.md), [Brand & Icon Spec](docs/BRAND-AND-ICON.md), [Domain & Cloudflare Routing](docs/DOMAIN-AND-CF.md), [GTM & App Store Plan](docs/GTM-AND-APPSTORE.md), [Launch Pack](docs/LAUNCH_PACK.md), [QA Reviews](docs/QA-HUMAN-ROLE-REVIEWS.md) | Markdown |
 
 ---
 

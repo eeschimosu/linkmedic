@@ -243,6 +243,51 @@ button:not(:disabled) {
     box-shadow: 0 0 0 1px var(--edge);
   }
 
+  .field,
+  .field-sm {
+    min-height: 52px;
+    padding: 0 1rem;
+    border: 1px solid var(--edge);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+  }
+
+  .field-sm {
+    min-height: 38px;
+    padding: 0 0.5rem;
+  }
+
+  .field::placeholder {
+    color: var(--ink-3);
+    opacity: 1;
+  }
+
+  .field[aria-invalid] {
+    border-color: var(--freeze);
+  }
+
+  .link-btn {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--action);
+    font: inherit;
+    font-weight: 550;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+
+  .report-title {
+    font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+    line-height: 1.15;
+    letter-spacing: -0.022em;
+    font-weight: 640;
+    text-wrap: balance;
+  }
+
   .icon-btn {
     display: inline-grid;
     place-items: center;

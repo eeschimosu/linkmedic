@@ -74,11 +74,12 @@ struct LinkMedicKitTests {
     func pdfPaginationAndFilenameSanitization() throws {
         let now = Date(timeIntervalSince1970: 1_766_300_000)
         for count in [12, 40] {
-            let incidents = (1...count).map { i in
-                OutageRecord(
+            let incidents = (1...count).map { (i: Int) -> OutageRecord in
+                let started = now.addingTimeInterval(TimeInterval(-i * 3600))
+                return OutageRecord(
                     id: String(format: "OUT-20261220-%03d", i),
-                    startedAt: now.addingTimeInterval(Double(-i * 3600)),
-                    recoveredAt: now.addingTimeInterval(Double(-i * 3600 + 240)),
+                    startedAt: started,
+                    recoveredAt: started.addingTimeInterval(240),
                     durationSeconds: 240,
                     kind: "silent_bridge_freeze",
                     carrierStayedUp: true,

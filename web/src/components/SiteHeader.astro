@@ -9,7 +9,7 @@ interface Props {
 const { isHome = false } = Astro.props;
 const navItems = COPY.nav.map((item) => ({
   label: item.label,
-  href: isHome ? item.href : `/${item.href}`,
+  href: isHome || item.href.startsWith("/") ? item.href : `/${item.href}`,
 }));
 const setupHref = isHome ? "#setup" : "/#setup";
 ---
@@ -26,7 +26,7 @@ const setupHref = isHome ? "#setup" : "/#setup";
       </span>
     </a>
 
-    <div class="hidden md:flex items-center gap-1 mr-2">
+    <div class="hidden lg:flex items-center gap-1 mr-2">
       {navItems.map((item) => (
         <a
           href={item.href}
@@ -88,7 +88,7 @@ const setupHref = isHome ? "#setup" : "/#setup";
     <button
       id="menu-toggle"
       type="button"
-      class="icon-btn md:hidden -mr-2"
+      class="icon-btn lg:hidden -mr-2"
       aria-expanded="false"
       aria-controls="mobile-menu"
       aria-label="Open menu"
@@ -123,7 +123,7 @@ const setupHref = isHome ? "#setup" : "/#setup";
     </button>
   </nav>
 
-  <div id="mobile-menu" hidden class="md:hidden border-t border-line bg-ground">
+  <div id="mobile-menu" hidden class="lg:hidden border-t border-line bg-ground">
     <div class="wrap py-2">
       {navItems.map((item) => (
         <a href={item.href} class="block py-3 text-[18px] font-medium text-ink no-underline">

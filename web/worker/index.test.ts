@@ -26,7 +26,7 @@ test("GET /.well-known/mcp.json advertises Streamable HTTP MCP discovery", async
   };
   assert.equal(doc.transport.type, "streamable-http");
   assert.equal(doc.transport.endpoint, "https://linkmedic.iglustar.io/mcp");
-  assert.equal(doc.tools.length, 3);
+  assert.equal(doc.tools.length, 4);
 });
 
 test("POST /mcp handles initialize, ping, tools/list, tools/call, and notifications/initialized", async () => {
@@ -64,7 +64,12 @@ test("POST /mcp handles initialize, ping, tools/list, tools/call, and notificati
   const listBody = (await listRes.json()) as { result: { tools: { name: string }[] } };
   assert.deepEqual(
     listBody.result.tools.map((t) => t.name),
-    ["simulate_wan_outage", "generate_isp_escalation_dossier", "validate_watchdog_hysteresis"],
+    [
+      "simulate_wan_outage",
+      "generate_isp_escalation_dossier",
+      "validate_watchdog_hysteresis",
+      "check_site",
+    ],
   );
 
   // tools/call simulate_wan_outage
