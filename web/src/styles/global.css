@@ -172,7 +172,6 @@ button:not(:disabled) {
   }
 
   .btn-sm {
-    min-height: 38px;
     padding: 0 0.85rem;
     font-size: 0.9375rem;
   }
@@ -187,7 +186,7 @@ button:not(:disabled) {
   }
 
   .segmented > button {
-    min-height: 36px;
+    min-height: 38px;
     padding: 0 0.8rem;
     border: 0;
     border-radius: 999px;
@@ -209,7 +208,7 @@ button:not(:disabled) {
 
   .field,
   .field-sm {
-    min-height: 52px;
+    min-height: var(--suite-control-h);
     padding: 0 1rem;
     border: 1px solid var(--edge);
     border-radius: var(--suite-r-control);
@@ -219,7 +218,6 @@ button:not(:disabled) {
   }
 
   .field-sm {
-    min-height: 38px;
     padding: 0 0.5rem;
   }
 

@@ -158,9 +158,7 @@ const structuredData = [
         const dark = theme === "dark";
         root.dataset.theme = dark ? "dark" : "light";
         themeColor?.setAttribute("content", dark ? "#211813" : "#faf9f5");
-        const label = dark ? "Switch to light theme" : "Switch to dark theme";
-        themeButton?.setAttribute("aria-label", label);
-        themeButton?.setAttribute("title", label);
+        themeButton?.setAttribute("aria-pressed", String(dark));
       };
       showTheme(root.dataset.theme ?? "light");
 

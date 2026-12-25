@@ -144,6 +144,40 @@
   letter-spacing: -0.01em;
 }
 
+/* The one light and dark switch. Light is the default; it shows what a press gives you: moon in light, sun in dark. */
+.suite-theme {
+  display: inline-grid;
+  width: var(--suite-control-h);
+  height: var(--suite-control-h);
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--suite-line);
+  border-radius: var(--suite-r-button);
+  background: var(--suite-raised);
+  color: var(--suite-ink);
+  cursor: pointer;
+  transition: border-color 160ms ease-out;
+}
+
+.suite-theme:hover {
+  border-color: var(--suite-line-strong);
+}
+
+.suite-theme svg {
+  width: 20px;
+  height: 20px;
+}
+
+.suite-theme__sun,
+:root:is([data-theme="dark"], [data-scheme="dark"]) .suite-theme__moon {
+  display: none;
+}
+
+:root:is([data-theme="dark"], [data-scheme="dark"]) .suite-theme__sun {
+  display: block;
+}
+
 /* The row that closes every site's footer */
 .suite-row {
   display: flex;
