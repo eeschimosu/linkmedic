@@ -1,7 +1,7 @@
 {
   "name": "linkmedic-web",
   "type": "module",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "packageManager": "pnpm@12.10.0",
   "scripts": {
@@ -15,8 +15,6 @@
   },
   "dependencies": {
     "@astrojs/react": "^4.2.1",
-    "@fontsource-variable/ibm-plex-sans": "^5.3.1",
-    "@fontsource/ibm-plex-mono": "^5.3.2",
     "@tailwindcss/vite": "^4.1.4",
     "astro": "^5.7.10",
     "react": "^19.1.0",

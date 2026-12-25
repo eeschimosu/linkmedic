@@ -1,0 +1,191 @@
+/*
+  Sienna suite tokens: the one look shared by every Iglustar site.
+  Source of truth: eeschimosu/sienna, app/src/sienna-suite.css. The other sites carry an identical copy;
+  change it here first, then copy it over. Each site maps its own variable names onto these.
+
+  #D97757 is the pigment: marks, large shapes, focus on dark. White on it is only 3.1:1, so text and
+  filled buttons use --suite-action, the same pigment burnt darker (5.5:1 on the ground, 5.8:1 under white).
+*/
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("/fonts/bricolage-var.woff2") format("woff2");
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/fonts/instrument-serif-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains-mono-var.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Arial cut to Bricolage's measured width and height, so nothing moves when the web font arrives */
+@font-face {
+  font-family: "Bricolage Fallback";
+  src: local("Arial"), local("Liberation Sans"), local("Roboto");
+  font-weight: 400 599;
+  size-adjust: 94.2%;
+  ascent-override: 98.7%;
+  descent-override: 28.7%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Bricolage Fallback";
+  src: local("Arial Bold"), local("Liberation Sans Bold"), local("Roboto Bold"), local("Arial");
+  font-weight: 600 800;
+  size-adjust: 93.1%;
+  ascent-override: 99.9%;
+  descent-override: 29%;
+  line-gap-override: 0%;
+}
+
+:root {
+  --suite-ground: #faf9f5;
+  --suite-cream: #f5ebd8;
+  --suite-raised: #ffffff;
+  --suite-sunken: #f3eee3;
+  --suite-line: #e3d9c8;
+  --suite-line-strong: #8f7d6e;
+
+  --suite-ink: #3d2e25;
+  --suite-ink-2: #5e4c40;
+  --suite-ink-3: #6f5c4f;
+
+  --suite-accent: #d97757;
+  --suite-action: #a8482a;
+  --suite-action-hover: #8f3b21;
+  --suite-on-action: #ffffff;
+  --suite-tint: #fbeee6;
+
+  --suite-ok: #3f6b3a;
+  --suite-ok-tint: #ebf2e6;
+  --suite-warn: #8a5200;
+  --suite-warn-tint: #faefd9;
+  --suite-bad: #b3261e;
+  --suite-bad-tint: #fbeae6;
+  --suite-info: #2f6690;
+
+  /* Terminals and payloads stay dark in both themes */
+  --suite-code: #2a1f18;
+  --suite-code-raised: #382a21;
+  --suite-code-line: #4b3a2e;
+  --suite-code-text: #f6ecdf;
+  --suite-code-dim: #bba996;
+
+  --suite-sun: radial-gradient(58% 62% at 50% 0%, #ffe8cc 0%, #fff2e0 42%, transparent 78%);
+  --suite-shadow: 0 1px 2px rgb(96 48 24 / 0.06), 0 24px 56px -28px rgb(96 48 24 / 0.3);
+
+  --suite-font:
+    "Bricolage Grotesque", "Bricolage Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  --suite-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --suite-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --suite-h1: clamp(2.6rem, 5.6vw, 5rem);
+  --suite-h2: clamp(2rem, 3.9vw, 3.25rem);
+  --suite-body: 1.0625rem;
+
+  --suite-r-control: 12px;
+  --suite-r-card: 20px;
+  --suite-r-button: 999px;
+  --suite-header-h: 64px;
+  --suite-control-h: 44px;
+}
+
+:root:is([data-theme="dark"], [data-scheme="dark"]) {
+  --suite-ground: #211813;
+  --suite-cream: #2e231c;
+  --suite-raised: #2e231c;
+  --suite-sunken: #1b120d;
+  --suite-line: #4b3a2e;
+  --suite-line-strong: #8f7d6e;
+
+  --suite-ink: #f6ecdf;
+  --suite-ink-2: #d9c9b7;
+  --suite-ink-3: #bba996;
+
+  --suite-action: #e8906f;
+  --suite-action-hover: #f0a080;
+  --suite-on-action: #211813;
+  --suite-tint: #46291d;
+
+  --suite-ok: #a3c48c;
+  --suite-ok-tint: #2b3322;
+  --suite-warn: #e8b45e;
+  --suite-warn-tint: #3b2d17;
+  --suite-bad: #ff9a8a;
+  --suite-bad-tint: #43241d;
+  --suite-info: #9dbdd6;
+
+  --suite-code: #1b120d;
+  --suite-code-raised: #2a1f18;
+
+  --suite-sun: radial-gradient(52% 58% at 50% 0%, rgb(224 138 104 / 0.17) 0%, transparent 74%);
+  --suite-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 24px 56px -28px rgb(0 0 0 / 0.75);
+}
+
+/* The one accent word of a headline */
+.suite-serif {
+  font-family: var(--suite-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* The row that closes every site's footer */
+.suite-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.25rem;
+  border-top: 1px solid var(--suite-line);
+  color: var(--suite-ink-3);
+  font-family: var(--suite-font);
+  font-size: 0.875rem;
+}
+
+.suite-row a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0;
+  color: var(--suite-ink-2);
+  text-decoration: none;
+}
+
+.suite-row a:hover {
+  color: var(--suite-action);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.suite-row a[aria-current] {
+  color: var(--suite-ink);
+  font-weight: 600;
+}
+
+.suite-row a:first-child {
+  color: var(--suite-ink);
+  font-weight: 700;
+}
+
+.suite-row a:first-child::before {
+  width: 10px;
+  height: 10px;
+  margin-right: 0.5rem;
+  border-radius: 999px;
+  background: var(--suite-accent);
+  content: "";
+}

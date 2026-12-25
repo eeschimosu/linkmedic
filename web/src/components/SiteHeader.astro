@@ -21,7 +21,7 @@ const setupHref = isHome ? "#setup" : "/#setup";
       class="inline-flex items-center gap-2.5 no-underline text-ink mr-auto min-w-0"
     >
       <img src="/favicon.svg" alt="" width="30" height="30" class="brand-mark shrink-0" />
-      <span class="text-[20px] font-[650] tracking-[-0.025em] max-[359px]:sr-only">
+      <span class="text-[20px] font-extrabold tracking-[-0.035em] max-[359px]:sr-only">
         {COPY.brand}
       </span>
     </a>
@@ -30,7 +30,7 @@ const setupHref = isHome ? "#setup" : "/#setup";
       {navItems.map((item) => (
         <a
           href={item.href}
-          class="px-3 py-2 rounded-[6px] text-[16px] font-medium text-ink-2 hover:text-ink no-underline"
+          class="px-3 py-2 rounded-[6px] text-[15px] font-medium text-ink-2 hover:text-ink no-underline"
         >
           {item.label}
         </a>
@@ -38,7 +38,7 @@ const setupHref = isHome ? "#setup" : "/#setup";
       {REPO_IS_PUBLIC && (
         <a
           href={GITHUB_REPO_URL}
-          class="px-3 py-2 rounded-[6px] text-[16px] font-medium text-ink-2 hover:text-ink no-underline"
+          class="px-3 py-2 rounded-[6px] text-[15px] font-medium text-ink-2 hover:text-ink no-underline"
         >
           GitHub
         </a>

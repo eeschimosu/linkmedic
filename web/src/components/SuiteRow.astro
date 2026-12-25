@@ -1,0 +1,24 @@
+---
+// The other Iglustar tools. Every site in the suite closes with this row (styles in sienna-suite.css).
+const CURRENT = "LinkMedic";
+const SITES = [
+  ["Sienna", "sienna"],
+  ["LinkMedic", "linkmedic"],
+  ["lazymdm", "mdm"],
+  ["FlapBoard", "flapboard"],
+  ["FleetHUD", "fleethud"],
+  ["aerofractal", "aerofractal"],
+  ["LocalBrain", "localbrain"],
+] as const;
+---
+
+<nav class="suite-row" aria-label="Iglustar tools">
+  <a href="https://iglustar.io">Iglustar</a>
+  {
+    SITES.map(([name, host]) => (
+      <a href={`https://${host}.iglustar.io`} aria-current={name === CURRENT ? "true" : undefined}>
+        {name}
+      </a>
+    ))
+  }
+</nav>

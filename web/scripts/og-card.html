@@ -1,0 +1,35 @@
+<!doctype html>
+<!--
+  Source of public/og-image.{png,webp} (1200x630). Rebuild from web/:
+    chrome --headless --allow-file-access-from-files --hide-scrollbars --window-size=1200,630 \
+      --virtual-time-budget=3000 --screenshot=public/og-image.png "file://$PWD/scripts/og-card.html"
+    ffmpeg -y -i public/og-image.png -c:v libwebp -quality 90 public/og-image.webp
+-->
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>LinkMedic social card</title>
+  <style>
+    @font-face { font-family: 'Bricolage Grotesque'; font-weight: 200 800; src: url(../public/fonts/bricolage-var.woff2); }
+    @font-face { font-family: 'Instrument Serif'; font-style: italic; src: url(../public/fonts/instrument-serif-italic.woff2); }
+    @font-face { font-family: 'JetBrains Mono'; font-weight: 400 700; src: url(../public/fonts/jetbrains-mono-var.woff2); }
+    * { box-sizing: border-box; margin: 0; }
+    body {
+      position: relative; width: 1200px; height: 630px; overflow: hidden; color: #3d2e25; font-family: 'Bricolage Grotesque';
+      background: radial-gradient(900px 620px at 78% 30%, #fbe3cb, transparent 72%) #faf9f5;
+    }
+    .art { position: absolute; right: 24px; top: 96px; width: 600px; mix-blend-mode: multiply; }
+    .brand { position: absolute; left: 64px; top: 60px; display: flex; align-items: center; gap: 14px; font-size: 32px; font-weight: 800; letter-spacing: -0.035em; }
+    .brand img { border-radius: 11px; }
+    h1 { position: absolute; left: 64px; top: 186px; font-size: 72px; font-weight: 800; line-height: 0.98; letter-spacing: -0.045em; }
+    em { font: italic 400 1.12em/0.8 'Instrument Serif'; letter-spacing: -0.02em; }
+    p { position: absolute; left: 64px; top: 500px; width: 470px; font-size: 25px; line-height: 1.4; color: #5e4c40; }
+    .host { position: absolute; left: 64px; bottom: 52px; font: 500 20px 'JetBrains Mono'; color: #a8482a; }
+  </style>
+  <body>
+    <img class="art" src="../public/hero-light.webp" alt="" />
+    <div class="brand"><img src="../public/favicon.svg" width="50" height="50" alt="" />LinkMedic</div>
+    <h1>Your router<br />says online.<br />Your modem<br /><em>froze.</em></h1>
+    <p>LinkMedic restarts it through a smart plug.</p>
+    <div class="host">linkmedic.iglustar.io</div>
+  </body>
+</html>

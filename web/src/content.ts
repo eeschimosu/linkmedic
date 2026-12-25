@@ -16,7 +16,8 @@ export const COPY = {
   ],
   hero: {
     line1: "Your router says online.",
-    line2: "Your modem froze.",
+    line2: "Your modem ",
+    line2Serif: "froze.",
     lede: "LinkMedic tests real connections every minute. When the modem locks up with every light still green, it restarts it through a smart plug and moves you to your backup line.",
     imageAlt:
       "A modem frozen in a block of ice with its green lights still on, cabled to a router that also shows green. A satellite dish waits as the backup line.",

@@ -559,7 +559,19 @@ export async function handleBadge(
   });
 }
 
+/** Where to send a plain-http visitor. Only the edge sets cf-ray, so `wrangler dev` stays on http. */
+function httpsUpgrade(request: Request): Response | null {
+  if (!request.url.startsWith("http:") || !request.headers.has("cf-ray")) return null;
+  return new Response(null, {
+    status: request.method === "GET" || request.method === "HEAD" ? 301 : 308,
+    headers: { Location: request.url.replace("http:", "https:") },
+  });
+}
+
 export async function handleRequest(request: Request, env?: Env): Promise<Response> {
+  const upgrade = httpsUpgrade(request);
+  if (upgrade) return upgrade;
+
   const url = new URL(request.url);
   const path = url.pathname;
   const siteUrl = normalizeSiteUrl(env?.SITE_URL);

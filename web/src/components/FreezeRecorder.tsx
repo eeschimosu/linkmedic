@@ -115,39 +115,24 @@ function Trace({ segments }: { segments: Segment[] }) {
   ));
 }
 
-function FailedCheckMarkers() {
-  const checks = [
-    { t: 60, n: "1" },
-    { t: 120, n: "2" },
-    { t: 180, n: "3" },
-  ];
-  return (
-    <>
-      {checks.map((c) => {
-        const x = (c.t / DURATION.linkmedic) * W;
-        return (
-          <g key={c.n} stroke="var(--freeze)" fill="var(--freeze)">
-            <path
-              d={`M ${x - 5} 67 L ${x + 5} 77 M ${x + 5} 67 L ${x - 5} 77`}
-              strokeWidth={2}
-              vectorEffect="non-scaling-stroke"
-            />
-            <text
-              x={x}
-              y={58}
-              textAnchor="middle"
-              stroke="none"
-              fontSize={12}
-              fontWeight={700}
-              fontFamily="var(--font-sans)"
-            >
-              {c.n}
-            </text>
-          </g>
-        );
-      })}
-    </>
-  );
+/** HTML, because the trace stretches to the screen's width and would squash the digits. */
+function FailedCheckMarkers({ playhead }: { playhead: number }) {
+  return [60, 120, 180].map((t, i) => {
+    const at = t / DURATION.linkmedic;
+    return (
+      <span
+        key={t}
+        aria-hidden="true"
+        className="absolute top-[72%] grid place-items-center text-[var(--freeze)]"
+        style={{ left: `${at * 100}%`, opacity: at <= playhead ? 1 : 0.32 }}
+      >
+        <svg className="absolute" width="10" height="10" stroke="currentColor" strokeWidth={2}>
+          <path d="M 1 1 L 9 9 M 9 1 L 1 9" />
+        </svg>
+        <span className="absolute bottom-1.5 text-[12px] leading-4 font-bold">{i + 1}</span>
+      </span>
+    );
+  });
 }
 
 function Lead({
@@ -156,6 +141,7 @@ function Lead({
   note,
   className,
   playhead,
+  overlay,
   children,
 }: {
   id: string;
@@ -163,6 +149,7 @@ function Lead({
   note?: string;
   className: string;
   playhead: number;
+  overlay?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -179,6 +166,7 @@ function Lead({
         <g opacity="0.32">{children}</g>
         <g clipPath={`url(#past-${id})`}>{children}</g>
       </svg>
+      {overlay}
       <span className="absolute left-3 sm:left-4 top-1 px-1 bg-surface text-[14px] leading-5 font-semibold text-ink">
         {name}
       </span>
@@ -320,11 +308,11 @@ export default function FreezeRecorder() {
         <Lead
           id="real"
           name="LinkMedic measures"
-          className="h-[90px] sm:h-[100px] lg:h-[120px]"
+          className="h-[112px] sm:h-[100px] lg:h-[120px]"
           playhead={playhead}
+          overlay={mode === "linkmedic" && <FailedCheckMarkers playhead={playhead} />}
         >
           <Trace segments={leads.real} />
-          {mode === "linkmedic" && <FailedCheckMarkers />}
         </Lead>
         <Lead
           id="plug"

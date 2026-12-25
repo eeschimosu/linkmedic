@@ -26,14 +26,14 @@ const { safeguards, setup } = COPY;
           <h1 class="hero-title m-0 lg:whitespace-nowrap">
             {COPY.hero.line1}
             <br />
-            {COPY.hero.line2}
+            {COPY.hero.line2}<em class="suite-serif">{COPY.hero.line2Serif}</em>
           </h1>
           <p class="m-0 mt-5 text-ink-2 leading-normal max-w-[50ch]">{COPY.hero.lede}</p>
         </div>
         {/* Lazy, so the browser never fetches the picture of the theme that is hidden. */}
         <div class="w-full max-w-[300px] md:max-w-[440px] self-center md:min-w-0">
           <img
-            class="only-light block w-full h-auto"
+            class="only-light block w-full h-auto mix-blend-multiply"
             src="/hero-light.webp"
             width="1280"
             height="874"
@@ -41,7 +41,7 @@ const { safeguards, setup } = COPY;
             loading="lazy"
           />
           <img
-            class="only-dark block w-full h-auto"
+            class="only-dark block w-full h-auto mix-blend-screen"
             src="/hero-dark.webp"
             width="1280"
             height="874"

@@ -167,7 +167,7 @@ export default function DossierPreview() {
                     setClampedNote(Number(e.target.value) > 1000);
                   }}
                   onBlur={handleBlur}
-                  className="num w-[5.8rem] h-10 px-2.5 rounded-[6px] border border-edge bg-surface text-ink font-semibold"
+                  className="num w-[5.8rem] h-11 px-2.5 rounded-[12px] border border-edge bg-surface text-ink font-semibold"
                 />
               </span>
               {clampedNote && <span className="block text-[13px] text-backup mt-1">Max 1000</span>}
@@ -199,25 +199,22 @@ export default function DossierPreview() {
             {sample.rows.map((r, i) => (
               <tr
                 key={r.id}
-                className={`block md:table-row px-5 sm:px-8 md:px-0 py-3.5 md:py-0 ${i ? "border-t border-line" : ""}`}
+                className={`flex flex-wrap md:table-row px-5 sm:px-8 md:px-0 py-3.5 md:py-0 ${i ? "border-t border-line" : ""}`}
               >
-                <td className="inline-block md:table-cell md:pl-8 md:pr-4 md:py-3.5 num font-semibold align-top whitespace-nowrap">
+                <td className="order-1 md:table-cell md:pl-8 md:pr-4 md:py-3.5 num font-semibold align-top whitespace-nowrap">
                   {r.id}
                 </td>
-                <td className="inline-block float-right md:hidden num font-semibold text-freeze">
-                  {duration(r.seconds)}
-                </td>
-                <td className="block md:table-cell md:px-4 md:py-3.5 num text-ink-2 align-top whitespace-nowrap">
+                <td className="order-3 basis-full md:table-cell md:px-4 md:py-3.5 num text-ink-2 align-top whitespace-nowrap">
                   {r.utc}
                 </td>
-                <td className="hidden md:table-cell md:px-4 md:py-3.5 num font-semibold text-freeze align-top whitespace-nowrap">
+                <td className="order-2 ml-auto md:table-cell md:px-4 md:py-3.5 num font-semibold text-freeze align-top whitespace-nowrap">
                   {duration(r.seconds)}
                 </td>
-                <td className="block md:table-cell md:px-4 md:py-3.5 align-top mt-1 md:mt-0">
+                <td className="order-4 basis-full md:table-cell md:px-4 md:py-3.5 align-top mt-1 md:mt-0">
                   <span className="md:hidden text-ink-2">Router: </span>
                   {r.router}
                 </td>
-                <td className="block md:table-cell md:pl-4 md:pr-8 md:py-3.5 align-top mt-0.5 md:mt-0">
+                <td className="order-5 basis-full md:table-cell md:pl-4 md:pr-8 md:py-3.5 align-top mt-0.5 md:mt-0">
                   <span className="md:hidden text-ink-2">LinkMedic: </span>
                   {r.measured}
                 </td>

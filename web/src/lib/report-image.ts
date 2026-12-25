@@ -3,15 +3,15 @@ import type { Level, Report } from "../../worker/check";
 const W = 1200;
 const H = 630;
 const EDGE = 64;
-const INK = "#0d1520";
-const MUTED = "#445164";
+const INK = "#3d2e25";
+const MUTED = "#5e4c40";
 const COLOR: Record<Level, string> = {
-  ok: "#047857",
-  info: "#5b687a",
-  warn: "#a14a00",
-  fail: "#c81e1e",
+  ok: "#3f6b3a",
+  info: "#6f5c4f",
+  warn: "#8a5200",
+  fail: "#b3261e",
 };
-const SANS = '"IBM Plex Sans Variable", sans-serif';
+const SANS = '"Bricolage Grotesque", sans-serif';
 
 function fit(ctx: CanvasRenderingContext2D, text: string, width: number): string {
   if (ctx.measureText(text).width <= width) return text;
@@ -26,11 +26,11 @@ export function drawReport(report: Report): HTMLCanvasElement {
   canvas.height = H;
   const ctx = canvas.getContext("2d")!;
 
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = "#faf9f5";
   ctx.fillRect(0, 0, W, H);
   for (const [step, color] of [
-    [15, "#f1f5fb"],
-    [75, "#dfe7f4"],
+    [15, "#f5f0e6"],
+    [75, "#ebe1cf"],
   ] as const) {
     ctx.fillStyle = color;
     for (let x = 0; x < W; x += step) ctx.fillRect(x, 0, 1, H);
