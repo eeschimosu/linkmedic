@@ -3,6 +3,7 @@ import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import { GITHUB_REPO_URL } from "../config/site";
 import Layout from "../layouts/Layout.astro";
+import { PRO_TERMS } from "../suite-pro/pro";
 ---
 
 <Layout
@@ -34,6 +35,7 @@ import Layout from "../layouts/Layout.astro";
           </a>
           . For the code, that license takes precedence over this page.
         </p>
+        <p class="mt-2.5 mb-0 text-ink-2">{PRO_TERMS}</p>
       </section>
 
       <section>

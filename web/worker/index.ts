@@ -8,6 +8,7 @@ import {
   type CheckDeps,
   type Report,
 } from "./check.ts";
+import { handlePro, type ProEnv } from "../src/suite-pro/pro-worker.ts";
 import { serveVideo } from "./media.ts";
 import {
   buildLlmsTxt,
@@ -28,7 +29,7 @@ interface RateLimiter {
   limit: (options: { key: string }) => Promise<{ success: boolean }>;
 }
 
-export interface Env {
+export interface Env extends ProEnv {
   SITE_URL?: string;
   CHECK_LIMIT?: RateLimiter;
   ASSETS?: {
@@ -629,6 +630,14 @@ export async function handleRequest(request: Request, env?: Env): Promise<Respon
 
   if (path === "/api/v1/badge.svg") {
     return handleBadge(request, env);
+  }
+
+  if (path === "/api/pro" || path.startsWith("/api/pro/")) {
+    if (!checkRateLimit(request, RATE_MAX_REQUESTS, "pro:").allowed) {
+      return jsonResponse({ message: "Too many requests. Try again in a minute." }, 429);
+    }
+    const res = await handlePro(request, env ?? {}, "linkmedic", siteUrl);
+    if (res) return res;
   }
 
   if (path.startsWith("/api/")) {

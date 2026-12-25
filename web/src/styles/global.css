@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @import "./sienna-suite.css";
+@import "../suite-pro/pro.css";
 
 /* Light is the default. Dark applies only when the visitor picks it (html[data-theme="dark"]). */
 :root {

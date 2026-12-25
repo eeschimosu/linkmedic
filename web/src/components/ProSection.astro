@@ -1,0 +1,11 @@
+---
+import { proSection } from "../suite-pro/pro";
+---
+
+<div data-pro set:html={proSection("linkmedic")} />
+
+<script>
+  import { startPro } from "../suite-pro/pro-client";
+
+  startPro(document.querySelector<HTMLElement>("[data-pro]")!);
+</script>

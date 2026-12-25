@@ -13,6 +13,7 @@ export const COPY = {
     { label: "Safeguards", href: "#safeguards" },
     { label: "Evidence", href: "#evidence" },
     { label: "Check a site", href: "/check/" },
+    { label: "Pro", href: "#pro" },
   ],
   hero: {
     line1: "Your router says online.",
