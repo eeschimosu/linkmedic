@@ -163,7 +163,10 @@ export default function SiteCheck() {
         .
       </p>
 
-      <div aria-live="polite" className="mt-9">
+      <div
+        aria-live="polite"
+        className={`check-result mt-9 ${state.step === "idle" ? "" : "is-asked"}`}
+      >
         {state.step === "checking" && (
           <p className="panel m-0 p-6 text-ink-2">
             Checking <span className="font-semibold text-ink break-all">{state.address}</span> from

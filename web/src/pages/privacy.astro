@@ -3,7 +3,7 @@ import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import { GITHUB_REPO_URL } from "../config/site";
 import Layout from "../layouts/Layout.astro";
-import { PRO_PRIVACY } from "../suite-pro/pro";
+import { PRO_PRIVACY, WAITLIST_PRIVACY } from "../suite-pro/pro";
 ---
 
 <Layout
@@ -122,6 +122,7 @@ import { PRO_PRIVACY } from "../suite-pro/pro";
           works the same way. The text you paste stays in your browser; only the web addresses found
           in it are sent, one check per address, up to 10 at a time.
         </p>
+        <p class="mt-2.5 mb-0 text-ink-2">{WAITLIST_PRIVACY}</p>
         <p class="mt-2.5 mb-0 text-ink-2">{PRO_PRIVACY}</p>
       </section>
 

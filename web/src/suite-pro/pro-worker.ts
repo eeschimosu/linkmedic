@@ -1,11 +1,22 @@
 /*
-  The server half of Pro: Stripe Checkout in, signed licence key out. Nothing is stored here. Stripe
-  keeps the order, and the key is signed again from it whenever the buyer comes back.
+  The server half of Pro: Stripe Checkout in, signed licence key out. No order is stored here: Stripe
+  keeps it, and the key is signed again from it whenever the buyer comes back. Until sales open, the
+  waitlist keeps the emails people leave, in the site's own D1 database (table pro_waitlist).
 
   Sales open only when all three are set: PRO_SALES ("open", or "test" with a test key),
   STRIPE_SECRET_KEY of the same kind, and PRO_SIGNING_KEY (Ed25519, PKCS #8, base64).
 */
-import { PRO_PLANS, SUITE_PASS, type SuiteApp } from "./pro.ts";
+import { PRO_PLANS, SUITE_PASS, SUPPORT_EMAIL, type SuiteApp } from "./pro.ts";
+
+interface WaitlistStatement {
+  bind(...values: unknown[]): WaitlistStatement;
+  run(): Promise<unknown>;
+}
+
+/** The part of a D1 database that the waitlist uses. */
+export interface WaitlistDb {
+  prepare(sql: string): WaitlistStatement;
+}
 
 export interface ProEnv {
   PRO_SALES?: string;
@@ -113,6 +124,52 @@ export async function licenceFor(
   return paidUntil ? { ...licence, expires: paidUntil + RENEWAL_GRACE_S } : null;
 }
 
+async function joinWaitlist(
+  request: Request,
+  db: WaitlistDb | undefined,
+  app: SuiteApp,
+): Promise<Response> {
+  // A browser without JavaScript posts the form itself and needs a page back, not JSON
+  const plainForm = request.headers
+    .get("Content-Type")
+    ?.startsWith("application/x-www-form-urlencoded");
+  const given = plainForm
+    ? new URLSearchParams(await request.text()).get("email")
+    : (await readBody(request)).email;
+  const email = typeof given === "string" ? given.trim().toLowerCase() : "";
+  if (email.length > 254 || !/^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]+$/.test(email)) {
+    return json(
+      { error: "bad_email", message: "That email address does not look right. Please check it." },
+      400,
+    );
+  }
+  try {
+    if (!db) throw new Error("no database is bound as DB");
+    // Made here, so a site needs no migration step before its first deploy
+    await db
+      .prepare(
+        "CREATE TABLE IF NOT EXISTS pro_waitlist (email TEXT NOT NULL, app TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (email, app))",
+      )
+      .run();
+    await db
+      .prepare("INSERT OR IGNORE INTO pro_waitlist (email, app, created_at) VALUES (?, ?, ?)")
+      .bind(email, app, Math.floor(Date.now() / 1000))
+      .run();
+  } catch (error) {
+    console.error("pro waitlist:", error instanceof Error ? error.message : "unknown error");
+    return json(
+      {
+        error: "not_saved",
+        message: `We could not save your email just now. Please try again, or write to ${SUPPORT_EMAIL}.`,
+      },
+      503,
+    );
+  }
+  return plainForm
+    ? new Response(null, { status: 303, headers: { Location: "/#pro-noted" } })
+    : json({ ok: true });
+}
+
 async function readBody(request: Request): Promise<Record<string, unknown>> {
   try {
     const body: unknown = await request.json();
@@ -122,17 +179,18 @@ async function readBody(request: Request): Promise<Record<string, unknown>> {
   }
 }
 
-/** Answers /api/pro, /api/pro/checkout and /api/pro/license. Null for any other path. */
+/** Answers /api/pro, /api/pro/waitlist, /api/pro/checkout and /api/pro/license. Null for any other path. */
 export async function handlePro(
   request: Request,
-  env: ProEnv,
+  env: ProEnv & { DB?: WaitlistDb },
   app: SuiteApp,
   siteUrl: string,
   fetchImpl: (url: string, init: RequestInit) => Promise<Response> = (url, init) =>
     fetch(url, init),
 ): Promise<Response | null> {
   const path = new URL(request.url).pathname;
-  if (!["/api/pro", "/api/pro/checkout", "/api/pro/license"].includes(path)) return null;
+  if (!["/api/pro", "/api/pro/waitlist", "/api/pro/checkout", "/api/pro/license"].includes(path))
+    return null;
   const sale = saleState(env);
   if (path === "/api/pro") {
     if (request.method !== "GET" && request.method !== "HEAD")
@@ -145,6 +203,7 @@ export async function handlePro(
     });
   }
   if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  if (path === "/api/pro/waitlist") return joinWaitlist(request, env.DB, app);
   if (sale === "closed") {
     return json(
       { error: "not_on_sale", message: "Pro is not on sale yet. Nothing was charged." },

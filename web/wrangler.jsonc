@@ -9,6 +9,8 @@
   },
   // Calls to our own hostnames must take the public route instead of looping inside this Worker.
   "compatibility_flags": ["global_fetch_strictly_public"],
+  // The Pro waitlist. The first deploy creates the database from its name.
+  "d1_databases": [{ "binding": "DB", "database_name": "linkmedic-waitlist" }],
   "ratelimits": [
     {
       "name": "CHECK_LIMIT",

@@ -8,7 +8,7 @@ import {
   type CheckDeps,
   type Report,
 } from "./check.ts";
-import { handlePro, type ProEnv } from "../src/suite-pro/pro-worker.ts";
+import { handlePro, type ProEnv, type WaitlistDb } from "../src/suite-pro/pro-worker.ts";
 import { serveVideo } from "./media.ts";
 import {
   buildLlmsTxt,
@@ -32,6 +32,7 @@ interface RateLimiter {
 export interface Env extends ProEnv {
   SITE_URL?: string;
   CHECK_LIMIT?: RateLimiter;
+  DB?: WaitlistDb;
   ASSETS?: {
     fetch: (request: Request) => Promise<Response>;
   };

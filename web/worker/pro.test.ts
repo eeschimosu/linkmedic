@@ -198,6 +198,55 @@ describe("Pro", () => {
     assert.equal((await ask(paid(), "../customers")).status, 404);
   });
 
+  it("keeps an email for the day sales open, once per address", async () => {
+    const sent: { sql: string; values: unknown[] }[] = [];
+    const statement = (sql: string, values: unknown[] = []) => ({
+      bind: (...bound: unknown[]) => statement(sql, bound),
+      run: async () => void sent.push({ sql, values }),
+    });
+    const DB = { prepare: (sql: string) => statement(sql) };
+    const join = async (email: unknown, env = { DB } as { DB?: typeof DB }) =>
+      (await handlePro(post("/api/pro/waitlist", { email }), env, "flapboard", SITE))!;
+
+    assert.equal((await join(" Ana@Example.com ")).status, 200);
+    const [created, saved] = sent;
+    assert.ok(created && saved);
+    assert.match(created.sql, /^CREATE TABLE IF NOT EXISTS pro_waitlist/);
+    assert.match(saved.sql, /^INSERT OR IGNORE INTO pro_waitlist/);
+    assert.deepEqual(saved.values.slice(0, 2), ["ana@example.com", "flapboard"]);
+
+    for (const bad of [
+      undefined,
+      7,
+      "",
+      "ana",
+      "ana@example",
+      "a b@example.com",
+      `${"a".repeat(250)}@b.co`,
+    ]) {
+      assert.equal((await join(bad)).status, 400);
+    }
+    assert.equal(sent.length, 2);
+    const get = await handlePro(new Request(`${SITE}/api/pro/waitlist`), { DB }, "flapboard", SITE);
+    assert.equal(get!.status, 405);
+
+    const lost = await join("ana@example.com", {});
+    assert.equal(lost.status, 503);
+    assert.match(((await lost.json()) as { message: string }).message, /could not save/);
+  });
+
+  it("sends a browser without JavaScript back to the page", async () => {
+    const run = async () => {};
+    const DB = { prepare: () => ({ bind: () => ({ bind: () => assert.fail(), run }), run }) };
+    const form = new Request(`${SITE}/api/pro/waitlist`, {
+      method: "POST",
+      body: new URLSearchParams({ email: "ana@example.com" }),
+    });
+    const res = await handlePro(form, { DB }, "flapboard", SITE);
+    assert.equal(res!.status, 303);
+    assert.equal(res!.headers.get("Location"), "/#pro-noted");
+  });
+
   it("shows every plan with its price, and says that nothing is on sale", () => {
     for (const app of Object.keys(PRO_PLANS) as SuiteApp[]) {
       const html = proSection(app);
@@ -206,8 +255,9 @@ describe("Pro", () => {
       assert.ok(html.includes(`&euro;${SUITE_PASS.priceEur}</strong> a year`));
       assert.ok(html.includes("&euro;173"));
       assert.ok(html.includes("not on sale yet"));
+      assert.ok(html.includes('action="/api/pro/waitlist"'));
       assert.equal(html.includes("MIT licence"), PRO_PLANS[app].mit);
-      assert.doesNotMatch(html, /style=|<script|onclick/);
+      assert.doesNotMatch(html, /style=|<script|onclick|mailto:/);
     }
   });
 });

@@ -29,6 +29,8 @@ export const PRO_TERMS =
   "Pro is not on sale yet. When it opens, Moversclan BV sells it, Stripe takes the payment and prices include VAT. You can cancel within 14 days of buying and get your money back. All-Access renews every year until you tell us to stop it.";
 export const PRO_PRIVACY =
   "If you buy Pro, Stripe handles the payment and keeps the order. We ask Stripe for the order to make your licence key, and store no copy of it. Your browser keeps the order reference and a secret that proves the order is yours, so the key is there when you come back.";
+/** Belongs next to PRO_PRIVACY on every site's privacy page. */
+export const WAITLIST_PRIVACY = `If you leave your email to hear when Pro opens, we store the address and the date with Cloudflare, because you asked us to. We use it for that one message and nothing else. Write to ${SUPPORT_EMAIL} and we delete it.`;
 
 export const PRO_PLANS: Record<SuiteApp, ProPlan> = {
   sienna: {
@@ -105,8 +107,24 @@ const offer = (
       <h3>${title}</h3>
       <p class="suite-pro__price"><strong>&euro;${eur}</strong> ${unit}</p>
       <p>${detail}</p>
-      <a class="suite-pro__button" data-pro-buy="${item}" data-pro-label="Buy for €${eur}" href="mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`Tell me when ${title} opens`)}">Tell me when it opens</a>
+      <button type="button" class="suite-pro__button" data-pro-buy="${item}" hidden>Buy for &euro;${eur}</button>
     </li>`;
+
+/** Posts without JavaScript too: the server then sends the browser back to #pro-noted. */
+const waitlist = (name: string) => `<div class="suite-pro__wait" data-pro-wait>
+      <form method="post" action="/api/pro/waitlist" data-pro-list>
+        <label for="pro-email">Hear when it opens</label>
+        <p id="pro-email-why">You get one email on the day ${name} Pro opens, and nothing else.</p>
+        <div class="suite-pro__row">
+          <input id="pro-email" name="email" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" required maxlength="254" placeholder="you@example.com" aria-describedby="pro-email-why">
+          <button type="submit" class="suite-pro__button">Tell me</button>
+        </div>
+      </form>
+      <div class="suite-pro__noted" id="pro-noted" tabindex="-1" data-pro-noted>
+        <svg viewBox="0 0 20 20" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg>
+        <p><strong>You are on the list.</strong> We write to you once, on the day ${name} Pro opens.</p>
+      </div>
+    </div>`;
 
 /** The section as HTML, so Astro and React sites show exactly the same one. Nothing in it comes from a visitor. */
 export function proSection(app: SuiteApp): string {
@@ -126,6 +144,7 @@ export function proSection(app: SuiteApp): string {
       "a year",
       `Pro in all ${plans.length} Iglustar tools. Bought one by one they cost &euro;${SEPARATELY_EUR}.`,
     )}</ul>
+    ${waitlist(name)}
     <p class="suite-pro__note" role="status" data-pro-note>Pro is still being built and is not on sale yet, so nothing here can charge you.</p>
     <div class="suite-pro__key" data-pro-key hidden>
       <h3>Your licence key</h3>

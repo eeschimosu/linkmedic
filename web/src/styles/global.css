@@ -294,6 +294,12 @@ button:not(:disabled) {
   }
 }
 
+/* What follows the report starts below the first screen, so its arrival moves nothing in view */
+.check-result.is-asked,
+[data-checking] .check-result {
+  min-height: 100svh;
+}
+
 .site-header {
   position: sticky;
   top: 0;

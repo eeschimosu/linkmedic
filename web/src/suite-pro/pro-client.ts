@@ -1,4 +1,4 @@
-/* The browser half of the Pro section. Without it, or while sales are closed, the buttons write an email. */
+/* The browser half of the Pro section. Without it, the waitlist form still posts. */
 const ORDER_SLOT = "iglustar_pro_order";
 const PROOF_SLOT = "iglustar_pro_proof";
 const OPEN_NOTE =
@@ -55,7 +55,9 @@ export function startPro(root: HTMLElement): () => void {
   const note = find("note");
   const code = find("code");
   const copy = find<HTMLButtonElement>("copy");
-  const buttons = [...root.querySelectorAll<HTMLAnchorElement>("[data-pro-buy]")];
+  const buttons = [...root.querySelectorAll<HTMLButtonElement>("[data-pro-buy]")];
+  const wait = find("wait");
+  const list = find<HTMLFormElement>("list");
   const failed = (error: unknown) => {
     note.textContent =
       (error instanceof Error && error.message) || "That did not work. Please try again.";
@@ -84,10 +86,27 @@ export function startPro(root: HTMLElement): () => void {
   };
   copy.addEventListener("click", onCopy);
 
-  let open = false;
-  const onBuy = async (event: Event) => {
-    if (!open) return;
+  const closedNote = note.textContent;
+  let sending = false;
+  const onJoin = async (event: Event) => {
     event.preventDefault();
+    if (sending) return;
+    sending = true;
+    note.textContent = closedNote;
+    try {
+      await api("/api/pro/waitlist", { email: new FormData(list).get("email") });
+      list.reset();
+      wait.dataset.proWait = "noted";
+      find("noted").focus({ preventScroll: true });
+    } catch (error) {
+      failed(error);
+    } finally {
+      sending = false;
+    }
+  };
+  list.addEventListener("submit", onJoin);
+
+  const onBuy = async (event: Event) => {
     const item = (event.currentTarget as HTMLElement).dataset.proBuy;
     try {
       window.location.assign(
@@ -112,14 +131,14 @@ export function startPro(root: HTMLElement): () => void {
       seen.disconnect();
       void api<{ sale: "open" | "test" | "closed" }>("/api/pro")
         .then(({ sale }) => {
-          open = sale !== "closed";
-          if (!open) return;
-          for (const button of buttons) button.textContent = button.dataset.proLabel ?? "";
+          if (sale === "closed") return;
+          for (const button of buttons) button.hidden = false;
+          wait.hidden = true;
           if (!session)
             note.textContent = sale === "test" ? "Test checkout. No real money moves." : OPEN_NOTE;
         })
         .catch(() => {
-          // The server is out of reach: the buttons keep writing an email
+          // The server is out of reach: the waitlist stays, and says so if it cannot save
         });
     },
     { rootMargin: "600px" },
@@ -129,6 +148,7 @@ export function startPro(root: HTMLElement): () => void {
   return () => {
     seen.disconnect();
     copy.removeEventListener("click", onCopy);
+    list.removeEventListener("submit", onJoin);
     for (const button of buttons) button.removeEventListener("click", onBuy);
   };
 }

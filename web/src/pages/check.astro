@@ -7,6 +7,10 @@ import Layout from "../layouts/Layout.astro";
 ---
 
 <Layout title={COPY.check.metaTitle} description={COPY.check.lede} canonicalPath="/check/">
+  {/* Before first paint: a link with an address keeps room for its report */}
+  <script is:inline>
+    if (new URLSearchParams(location.search).get("url")) document.documentElement.dataset.checking = "";
+  </script>
   <SiteHeader />
   <main id="main" tabindex="-1" class="wrap pt-10 sm:pt-14 pb-20 sm:pb-28">
     <h1 class="hero-title m-0 text-balance">{COPY.check.title}</h1>
