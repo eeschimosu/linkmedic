@@ -1,6 +1,6 @@
 /* The browser half of the Pro section. Without it, or while sales are closed, the buttons write an email. */
-const STORE_KEY = "iglustar_pro_session";
-const SECRET_KEY = "iglustar_pro_secret";
+const ORDER_SLOT = "iglustar_pro_order";
+const PROOF_SLOT = "iglustar_pro_proof";
 const OPEN_NOTE =
   "You pay Stripe, and your licence key appears here right after. You can change your mind within 14 days.";
 
@@ -24,9 +24,9 @@ function readSession(): { session: string | null; justPaid: boolean } {
     if (session) {
       url.searchParams.delete("pro_session");
       window.history.replaceState(window.history.state, "", url);
-      localStorage.setItem(STORE_KEY, session);
+      localStorage.setItem(ORDER_SLOT, session);
     }
-    return { session: session ?? localStorage.getItem(STORE_KEY), justPaid: session !== null };
+    return { session: session ?? localStorage.getItem(ORDER_SLOT), justPaid: session !== null };
   } catch {
     return { session, justPaid: session !== null };
   }
@@ -35,11 +35,11 @@ function readSession(): { session: string | null; justPaid: boolean } {
 /** Made once per browser. Only this browser can fetch the licence key of an order it placed. */
 function readSecret(): string {
   try {
-    const known = localStorage.getItem(SECRET_KEY);
+    const known = localStorage.getItem(PROOF_SLOT);
     if (known) return known;
     const bytes = crypto.getRandomValues(new Uint8Array(32));
     const secret = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
-    localStorage.setItem(SECRET_KEY, secret);
+    localStorage.setItem(PROOF_SLOT, secret);
     return secret;
   } catch {
     throw new Error(

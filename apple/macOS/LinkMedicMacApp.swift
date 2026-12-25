@@ -21,6 +21,7 @@ private enum MacSection: String, CaseIterable, Identifiable {
 @main
 struct LinkMedicMacApp: App {
     @State private var store: WatchdogStore
+    @State private var pro = ProStore(app: "linkmedic", productID: "be.ichim.linkmedic.pro")
     @State private var selection: MacSection?
     @State private var confirmMenuCycle = false
     @State private var menuFeedback: String?
@@ -66,12 +67,27 @@ struct LinkMedicMacApp: App {
                 case .dossier:
                     DossierExportView(store: store)
                 case .hardware:
-                    HardwareSetupView(store: store)
+                    HardwareSetupView(store: store, pro: pro)
                 }
             }
             .frame(minWidth: 780, minHeight: 560)
             .tint(TelemetryTheme.signalCobalt)
             .linkMedicAppearance()
+            .task { await pro.run() }
+        }
+        .defaultSize(width: 1040, height: 720)
+        .commands {
+            CommandMenu("Telemetry") {
+                ForEach(Array(MacSection.allCases.enumerated()), id: \.element) { index, section in
+                    Button(section.rawValue) { selection = section }
+                        .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")), modifiers: .command)
+                }
+                Divider()
+                Button("Sync Live Daemon Now") {
+                    Task { _ = await store.syncFromLiveDaemon() }
+                }
+                .keyboardShortcut("r", modifiers: .command)
+            }
         }
 
         MenuBarExtra {
@@ -196,10 +212,12 @@ struct LinkMedicMacApp: App {
                         openWindow(id: "main")
                         NSApp.activate(ignoringOtherApps: true)
                     }
+                    .keyboardShortcut("o", modifiers: .command)
                     Spacer()
                     Button("Quit") {
                         NSApp.terminate(nil)
                     }
+                    .keyboardShortcut("q", modifiers: .command)
                     .foregroundStyle(TelemetryTheme.textSecondary)
                 }
             }

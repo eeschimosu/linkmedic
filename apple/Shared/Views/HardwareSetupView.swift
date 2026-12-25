@@ -3,6 +3,7 @@ import SwiftUI
 
 struct HardwareSetupView: View {
     @Bindable var store: WatchdogStore
+    let pro: ProStore
     @State private var dryRunOutput: String?
     @AppStorage(AppAppearance.storageKey) private var appearance = AppAppearance.light
 
@@ -119,6 +120,12 @@ struct HardwareSetupView: View {
                         .font(.caption)
                         .foregroundStyle(TelemetryTheme.textSecondary)
                 }
+
+                ProSettingsSection(
+                    name: "LinkMedic",
+                    site: URL(string: "https://linkmedic.iglustar.io/#pro")!,
+                    store: pro
+                )
             }
             .listRowBackground(TelemetryTheme.surface)
         }

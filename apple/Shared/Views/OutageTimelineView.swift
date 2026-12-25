@@ -3,6 +3,7 @@ import SwiftUI
 
 struct OutageTimelineView: View {
     @Bindable var store: WatchdogStore
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         List {
@@ -40,14 +41,11 @@ struct OutageTimelineView: View {
 
             Section {
                 if store.outages.isEmpty {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("No freezes logged yet")
-                            .font(.subheadline.weight(.semibold))
-                        Text("When LinkMedic detects a silent bridge-mode freeze, every UTC timestamp, carrier reading, and recovery proof appears here.")
-                            .font(.caption)
-                            .foregroundStyle(TelemetryTheme.textSecondary)
-                    }
-                    .padding(.vertical, 8)
+                    ContentUnavailableView(
+                        "No freezes logged yet",
+                        systemImage: "checkmark.shield",
+                        description: Text("When LinkMedic detects a silent bridge-mode freeze, every UTC timestamp, carrier reading, and recovery proof appears here.")
+                    )
                 } else {
                     ForEach(store.outages) { outage in
                         VStack(alignment: .leading, spacing: 8) {
@@ -94,6 +92,7 @@ struct OutageTimelineView: View {
             }
             .listRowBackground(TelemetryTheme.surface)
         }
+        .animation(reduceMotion ? nil : .snappy, value: store.outages.count)
         .scrollContentBackground(.hidden)
         .background(TelemetryTheme.ground)
         .navigationTitle("Outage Timeline")

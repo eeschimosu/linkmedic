@@ -4,6 +4,7 @@ import SwiftUI
 @main
 struct LinkMedicIOSApp: App {
     @State private var store = WatchdogStore(persistSettings: true)
+    @State private var pro = ProStore(app: "linkmedic", productID: "be.ichim.linkmedic.pro")
 
     var body: some Scene {
         WindowGroup {
@@ -30,7 +31,7 @@ struct LinkMedicIOSApp: App {
                 }
 
                 NavigationStack {
-                    HardwareSetupView(store: store)
+                    HardwareSetupView(store: store, pro: pro)
                 }
                 .tabItem {
                     Label("Hardware", systemImage: "slider.horizontal.3")
@@ -38,6 +39,7 @@ struct LinkMedicIOSApp: App {
             }
             .tint(TelemetryTheme.signalCobalt)
             .linkMedicAppearance()
+            .task { await pro.run() }
         }
     }
 }
